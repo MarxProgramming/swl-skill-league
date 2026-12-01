@@ -1692,7 +1692,7 @@ html:has(body.no-motion){scroll-behavior:auto}
     <div class="programme-cards">
       <button type="button" class="programme-card" data-programme="junior"><span class="programme-card-title">Junior squads</span><span class="programme-card-copy">Monday, Tuesday, Friday and Saturday.<br>Build on every achievement.</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" class="programme-card" data-programme="floor"><span class="programme-card-title">Floor &amp; vault</span><span class="programme-card-copy">Morning and afternoon squads.<br>One place to see your progress.</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button type="button" class="programme-card" data-programme="senior"><span class="programme-card-title">Senior squad</span><span class="programme-card-copy">Marx’s and Dan’s groups.<br>Build on every achievement.</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="programme-card" data-programme="senior"><span class="programme-card-title">Senior squad</span><span class="programme-card-copy">Marx’s, Dan’s and Isabella’s groups.<br>Build on every achievement.</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" class="programme-card" data-programme="all"><span class="programme-card-title">All squads</span><span class="programme-card-copy">Junior, Floor &amp; Vault and Senior.</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </section>
@@ -1856,16 +1856,16 @@ html:has(body.no-motion){scroll-behavior:auto}
 <link rel="stylesheet" href="./surface-tidy.css?v=20261108">
 <link rel="stylesheet" href="./training-focus.css?v=20261118-polish">
 <script src="./birthday.js?v=20261108"></script>
-<script src="./roster-management.js?v=20261109-20261107-roster"></script>
+<script src="./roster-management.js?v=20261201-isabella"></script>
 <script src="./coaching.js?v=20261125-routine-layout"></script>
-<script src="./v2.js?v=20261125-routine-layout"></script>
+<script src="./v2.js?v=20261201-isabella"></script>
 <script src="./achievement-50.js?v=coach-flow-1"></script>
 <script src="./challenge.js?v=20261103-52"></script>
 <script src="./badge-notices.js?v=20261118-polish"></script>
 <script src="./competition-results.js?v=20261117-awards"></script>
 <script src="./competition-awards.js?v=20261125-routine-layout"></script>
 <script src="./profile-badges.js?v=20261125-routine-layout"></script>
-<script src="./profile-goals.js?v=20261125-level6-tumble"></script>
+<script src="./profile-goals.js?v=20261201-isabella"></script>
 <script src="./welcome.js?v=20261125-routine-layout"></script>
 <script src="./perfect-confirm.js?v=20261101-profile"></script>
 <link rel="stylesheet" href="./ui-polish.css?v=awards-polish-20261121">
@@ -2315,7 +2315,7 @@ html:has(body.no-motion){scroll-behavior:auto}
   const isCoachParticipant = gymnast => squadMemberships(gymnast).includes('coaches');
   const isFloorGroup = group => /floor.*vault/i.test(group);
   const isAfternoonFloorGroup = group => isFloorGroup(group) && (/Saturday Afternoon/i.test(group) || group === 'Saturday Floor and Vault');
-  const defaultGroupLabel = coach => coachingGroupKey(coach) === 'coaches' ? 'Coaches' : coach === 'floor' ? 'All floor & vault squads' : coach === 'afternoon' ? 'All Saturday afternoon floor & vault' : coach === 'junior' ? 'All junior squads' : coach === 'senior' ? 'All senior squad' : coach === 'Dan' ? 'Dan’s senior squad' : coach === 'Marx' ? 'Marx’s senior squad' : coach === 'Saturday Floor and Vault' ? 'Saturday Afternoon Floor and Vault' : coach;
+  const defaultGroupLabel = coach => coachingGroupKey(coach) === 'coaches' ? 'Coaches' : coach === 'floor' ? 'All floor & vault squads' : coach === 'afternoon' ? 'All Saturday afternoon floor & vault' : coach === 'junior' ? 'All junior squads' : coach === 'senior' ? 'All senior squad' : coach === 'Dan' ? 'Dan’s senior squad' : coach === 'Isabella' ? 'Isabella’s senior squad' : coach === 'Marx' ? 'Marx’s senior squad' : coach === 'Saturday Floor and Vault' ? 'Saturday Afternoon Floor and Vault' : coach;
   const groupLabel = coach => state?.squadLabels?.[coach] || defaultGroupLabel(coach);
   const defaultShortGroupLabel = coach => coachingGroupKey(coach) === 'coaches' ? 'Coaches' : coach === 'Dan' ? 'Dan · senior squad' : coach === 'Marx' ? 'Marx · senior squad' : /hannah.*floor.*vault/i.test(coach) ? 'Hannah · floor & vault' : /Saturday Morning/i.test(coach) ? 'Marx · Saturday morning floor & vault' : /Saturday Afternoon/i.test(coach) ? coach.replace('’s Saturday Afternoon Floor and Vault',' · Saturday afternoon floor & vault').replace('Saturday Afternoon Floor and Vault','Saturday afternoon · unassigned') : groupLabel(coach);
   const shortGroupLabel = coach => state?.squadLabels?.[coach] || defaultShortGroupLabel(coach);
@@ -2569,7 +2569,7 @@ html:has(body.no-motion){scroll-behavior:auto}
     v2Api()?.render({view:currentView,state,apparatus,achievementBadge,achievementIcons,confirmedPoints:(id,category)=>summary(id,category,confirmedState).points,gymnasts:GYMNASTS,skills:SKILLS,categories:CATEGORIES,summary,skillScore,starTag,mark,skillFreshness,fireCount,isOnFire,heatLevel,dailyPoints,weeklyPoints,weeklyHeatPoints,ageCategories:AGE_CATEGORIES,ageCategory,ageCategoryLabel,londonYear,groupLabel,shortGroupLabel,coachingGroupKey,squadMemberships,gymnastSquadLabel,isCoachParticipant,coachBadge,inGroup:inLeaderboardGroup,birthdayClass,fireBadge,streakLabel,hasLoaded,canEdit:canEdit()});
   }
   function inLeaderboardGroup(gymnast, group) {
-    return group === 'overall' || (group === 'all' ? !isCoachParticipant(gymnast) : group === 'floor' ? !isCoachParticipant(gymnast) && squadMemberships(gymnast).some(isFloorGroup) : group === 'afternoon' ? !isCoachParticipant(gymnast) && squadMemberships(gymnast).some(isAfternoonFloorGroup) : group === 'junior' ? !isCoachParticipant(gymnast) && squadMemberships(gymnast).some(g=>/Junior (Squad|Advanced)/i.test(g)) : group === 'senior' ? !isCoachParticipant(gymnast) && squadMemberships(gymnast).some(g => ['Marx','Dan'].includes(g)) : squadMemberships(gymnast).includes(coachingGroupKey(group)));
+    return group === 'overall' || (group === 'all' ? !isCoachParticipant(gymnast) : group === 'floor' ? !isCoachParticipant(gymnast) && squadMemberships(gymnast).some(isFloorGroup) : group === 'afternoon' ? !isCoachParticipant(gymnast) && squadMemberships(gymnast).some(isAfternoonFloorGroup) : group === 'junior' ? !isCoachParticipant(gymnast) && squadMemberships(gymnast).some(g=>/Junior (Squad|Advanced)/i.test(g)) : group === 'senior' ? !isCoachParticipant(gymnast) && squadMemberships(gymnast).some(g => ['Marx','Dan','Isabella'].includes(g)) : squadMemberships(gymnast).includes(coachingGroupKey(group)));
   }
   function profileGymnasts(gymnast = GYMNASTS.find(g => g.id === selectedId)) {
     return GYMNASTS.filter(g => isCoachParticipant(g) === isCoachParticipant(gymnast));

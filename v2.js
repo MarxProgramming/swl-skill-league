@@ -54,7 +54,7 @@
   const isCoach=g=>data.isCoachParticipant?.(g)??(groupKey(g?.coach)==='coaches');
   const coachBadge=g=>data.coachBadge?.(g)||'';
   const achievementBadge=g=>g?(data.achievementBadge?.(g)||''):'';
-  const inGroup=(g,group)=>data.inGroup?.(g,group)??(group==='overall'||(group==='all'?!isCoach(g):group==='senior'?['Marx','Dan'].includes(g.coach):groupKey(g.coach)===groupKey(group)));
+  const inGroup=(g,group)=>data.inGroup?.(g,group)??(group==='overall'||(group==='all'?!isCoach(g):group==='senior'?['Marx','Dan','Isabella'].includes(g.coach):groupKey(g.coach)===groupKey(group)));
   const groupName=group=>group==='selection'?'Selected gymnasts ('+analyticsSelectedIds.length+')':group==='all'?'All squads':group==='overall'?'Overall · all squads + coaches':group==='coaches'?'Coaches':data.groupLabel(group);
   const countNoun=(group,n)=>group==='coaches'?(n===1?'coach':'coaches'):group==='overall'?(n===1?'participant':'participants'):(n===1?'gymnast':'gymnasts');
   const memberships=g=>data.squadMemberships?.(g)||[groupKey(g.coach)];

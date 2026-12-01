@@ -83,7 +83,7 @@
   function assignment(g){
     const squads=[g?.coach,...(g?.squads||[])].filter(Boolean);
     if(squads.some(s=>/^coaches$/i.test(s)))return null;
-    if(squads.some(s=>s==='Marx'||s==='Dan'))return 'senior';
+    if(squads.some(s=>['Marx','Dan','Isabella'].includes(s)))return 'senior';
     if(squads.some(s=>/junior squad/i.test(s)))return 'junior';
     return squads.some(s=>/floor.*vault/i.test(s))?'floor-vault':null;
   }
