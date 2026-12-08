@@ -1810,7 +1810,7 @@ html:has(body.no-motion){scroll-behavior:auto}
     <li><strong>Compare age groups.</strong> The Age filter works alongside squad filters. IGA groups use the age a gymnast turns in the current calendar year: Mini Marvels 5–6, Little Leapers 7–8, Skill Seekers 9–10, Trailblazers 11–12, Pioneers 13–14, Legends 15–16 and Masters 17+. Missing or outdated age information stays in “No current age category”. <a href="https://www.independentgymnastics.com/wp-content/uploads/2022/10/UPDATED-WAG-National-Pathway-Handbook-Information_compressed.pdf#page=6" target="_blank" rel="noopener noreferrer">IGA January 2026 handbook</a>.</li>
     <li><strong>★ Competition skills.</strong> Starred skills receive a one-time +10, +5 or +2.5 bonus while Achieved or Perfect. Key competition skills earn the biggest bonus; harder upgrades earn less. Perfect doubles the normal skill points, not this bonus. Unticking removes the bonus; re-ticking restores it without stacking. Goal-only checks do not earn league points.</li>
     <li><strong>Floor and Vault.</strong> Combined is selected when the app opens. Vault has its own leaderboard: 10 base points for each Achieved skill, 20 for Perfect, plus any starred bonus, and +1 when all three in a group are Perfect. Combined adds floor and vault together. Weekly streaks use floor progress only.</li>
-    <li><strong>Keep skills fresh.</strong> Achieved stays until a coach unticks it. Perfect lasts 30 days, then becomes Achieved. Renew Perfect after practising to restart its 30 days. With 7 days left, only its Renew button turns orange; on the last day it turns red. Renewals do not add points. At 50 qualifying points in the last seven days, your points glow gently and show “On a streak”. Basic Rolls earns no heat. Other basic skills earn heat only for the step to Perfect, plus the all-Perfect complex bonus. Upgrades and pro upgrades still count. These rules only affect heat, not leaderboard scores. Renewals add no heat; resets and undo reduce it. Automatic expiry does not take away earned heat. The points highlight follows the qualifying points earned in the current seven-day window.</li>
+    <li><strong>Keep skills fresh.</strong> Achieved stays until a coach unticks it. Perfect lasts 90 days, then becomes Achieved. Renew Perfect after practising to restart its 90 days. With 7 days left, only its Renew button turns orange; on the last day it turns red. Renewals do not add points. At 50 qualifying points in the last seven days, your points glow gently and show “On a streak”. Basic Rolls earns no heat. Other basic skills earn heat only for the step to Perfect, plus the all-Perfect complex bonus. Upgrades and pro upgrades still count. These rules only affect heat, not leaderboard scores. Renewals add no heat; resets and undo reduce it. Automatic expiry does not take away earned heat. The points highlight follows the qualifying points earned in the current seven-day window.</li>
     <li><strong>Find your place.</strong> On a gymnast’s profile, choose Placement to see two people above and below on each board, with blurred previews of the third. Equal scores are ordered alphabetically, with a separate place for each gymnast.</li>
   </ul>
 </dialog>
@@ -1858,15 +1858,15 @@ html:has(body.no-motion){scroll-behavior:auto}
 <script src="./birthday.js?v=20261108"></script>
 <script src="./roster-management.js?v=20261201-isabella"></script>
 <script src="./coaching.js?v=20261125-routine-layout"></script>
-<script src="./v2.js?v=20261201-isabella"></script>
+<script src="./v2.js?v=20261208-expiry90"></script>
 <script src="./achievement-50.js?v=coach-flow-1"></script>
 <script src="./challenge.js?v=20261103-52"></script>
 <script src="./badge-notices.js?v=20261118-polish"></script>
 <script src="./competition-results.js?v=20261117-awards"></script>
 <script src="./competition-awards.js?v=20261125-routine-layout"></script>
 <script src="./profile-badges.js?v=20261125-routine-layout"></script>
-<script src="./profile-goals.js?v=20261201-isabella"></script>
-<script src="./welcome.js?v=20261125-routine-layout"></script>
+<script src="./profile-goals.js?v=20261208-expiry90"></script>
+<script src="./welcome.js?v=20261208-expiry90"></script>
 <script src="./perfect-confirm.js?v=20261101-profile"></script>
 <link rel="stylesheet" href="./ui-polish.css?v=awards-polish-20261121">
 <link rel="stylesheet" href="./theme.css?v=20261125-routine-layout">
@@ -2114,7 +2114,7 @@ html:has(body.no-motion){scroll-behavior:auto}
     goalMarks: {},
     linking: {},
     skillDates: {},
-    expiryDays: 30,
+    expiryDays: 90,
     expiryStartedAt: null,
     dailyProgress: null,
     weeklyProgress: null,
@@ -2509,7 +2509,7 @@ html:has(body.no-motion){scroll-behavior:auto}
 
   function skillFreshness(id, skill, at = Date.now()) {
     const level = mark(id, skill), renewedAt = state.skillDates?.[id]?.[skill]?.renewedAt;
-    const expiry = level === 2 && renewedAt ? Date.parse(renewedAt) + 30 * 86400000 : null;
+    const expiry = level === 2 && renewedAt ? Date.parse(renewedAt) + 90 * 86400000 : null;
     const remaining = expiry === null ? null : expiry - at;
     return {level, expiry, previouslyExpired:level<2&&Boolean(state.expiredPerfect?.[id]?.[skill]), days: remaining === null ? null : Math.max(0, Math.ceil(remaining / 86400000)), due:level === 2 && remaining !== null && remaining <= 7 * 86400000};
   }
@@ -3861,7 +3861,7 @@ html:has(body.no-motion){scroll-behavior:auto}
         renewal.querySelector('.renewal-date').title=fresh.expiry ? 'Renews by '+new Date(fresh.expiry).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '';
         const renew=renewal.querySelector('button');
         renew.dataset.renewalUrgency = fresh.due ? (fresh.days <= 1 ? 'final' : 'due') : 'normal';
-        renew.disabled=!canEdit(); renew.setAttribute('aria-label','Renew Perfect for '+skill.name+' for 30 days');
+        renew.disabled=!canEdit(); renew.setAttribute('aria-label','Renew Perfect for '+skill.name+' for 90 days');
       }
 
       let previous=card.querySelector('.previous-perfect');
@@ -4321,7 +4321,7 @@ html:has(body.no-motion){scroll-behavior:auto}
         enqueueOperation({type:'renew_mark',gymnastId,skillId});
         renderBoards(); updateAthlete(false); renderRoster(); renderSaveStatus();
         restoreControlFocus(button);
-        toast('Renewed for 30 days · level and points kept.');
+        toast('Renewed for 90 days · level and points kept.');
       },
       onStale:() => toast('Scoring or this skill changed. Check it and try again.'),
       restoreFocus:() => restoreControlFocus(button)
