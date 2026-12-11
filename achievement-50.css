@@ -51,8 +51,8 @@
 .swlp-identity h2>.swl-achievement-badge{vertical-align:middle}
 @media(max-width:700px){.a31-standing-identity{grid-column:2;grid-row:1}}
 
-/* The image itself is cropped by an SVG viewport; no unequal transparent padding. */
-.swl-award-art{display:block;width:100%;height:100%;overflow:hidden!important;filter:drop-shadow(0 1px 1px #0004);transform:none}
+/* Each image uses its trimmed artwork bounds at every display size. */
+.swl-award-art{display:block;width:100%;height:100%;object-fit:contain;object-position:center;pointer-events:none}
 .swl-completion-badge:is(.swl-achievement-badge,.swl-achievement-icon){--award-height:var(--swl-card-award-height);--award-ratio:.84;display:inline-grid;place-items:center;width:max(24px,calc(var(--award-height) * var(--award-ratio)));min-width:24px;height:28px;min-height:28px;flex:0 0 auto;margin:0;padding:0;vertical-align:middle;line-height:0}
 .swl-completion-badge.swl-achievement-badge .swl-achievement-emblem,.swl-completion-badge.swl-achievement-icon .swl-achievement-emblem{display:block;width:calc(var(--award-height) * var(--award-ratio));height:var(--award-height);filter:none}
 #athleteAchievements{display:inline-flex;align-items:center;gap:0;line-height:0}
@@ -95,14 +95,10 @@ html[data-theme] .swl-achievement-dialog button:focus-visible{outline:2px solid 
 #chooserAchievements{display:inline;white-space:normal}
 
 /* 5.2 — spread the earned stack enough to recognise each earlier enamel edge. */
-.swl-card-awards{display:inline-flex;align-items:center;gap:1px;max-width:100%;vertical-align:middle;white-space:nowrap;line-height:0}
+.swl-card-awards{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 1px;max-width:100%;vertical-align:middle;line-height:0}
 .swl-completion-badge.has-award-stack{--award-step:7px;width:max(24px,calc(var(--award-height) * var(--award-stack-ratio) + var(--award-stack-count) * var(--award-step)))}
 .swl-completion-badge.has-award-stack .swl-achievement-emblem{position:relative;width:calc(var(--award-height) * var(--award-stack-ratio) + var(--award-stack-count) * var(--award-step));height:var(--award-height);filter:none}
-.swl-award-layer{--award-ratio:.84;position:absolute;right:0;top:50%;display:block;width:calc(var(--award-height) * var(--award-ratio));height:var(--award-height);transform:translate(calc(var(--award-offset) * -1 * var(--award-step)),-50%);pointer-events:none;filter:brightness(.95) drop-shadow(-1px 1px 1px #090611c9)}
-/* A layer keeps its own shape and the same height as its standalone emblem. */
-.swl-award-layer.swl-award-front{filter:drop-shadow(-1px 1px 1px #090611e6)}
-/* The new double neon frames and broader glass silhouette provide the distinction. */
-.swl-completion-badge.is-perfect:not(.has-award-stack) .swl-award-art,.swl-award-front.is-perfect .swl-award-art,.swl-completion-icon.is-perfect>.swl-award-art,.swl-achievement-large.is-perfect>.swl-award-art{filter:drop-shadow(0 1px 1px #08071477)}
+.swl-award-layer{position:absolute;right:calc(var(--award-offset) * var(--award-step));top:0;display:block;width:calc(var(--award-height) * var(--award-ratio));height:var(--award-height);pointer-events:none}
 .swl-completion-icon,.swl-achievement-large.swl-completion-badge{position:relative}
 @media(max-width:600px){
   .swl-completion-badge.has-award-stack{--award-step:6px}

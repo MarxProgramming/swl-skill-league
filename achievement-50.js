@@ -39,8 +39,7 @@
   }
 
   function completionEmblem(challenge) {
-    if (challenge.level === 'perfect') return `<svg class="swl-award-art" data-award-sprite="${challenge.sprite}" data-perfect-art="neon-shell" viewBox="${perfectViewports[challenge.sprite]}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><image href="./perfect-neon-52.png" width="1254" height="1254"/></svg>`;
-    return `<svg class="swl-award-art" data-award-sprite="${challenge.sprite}" viewBox="${artworkViewports[challenge.sprite]}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><image href="./neon-badges.png" width="1774" height="887"/></svg>`;
+    return `<img class="swl-award-art" data-award-sprite="${challenge.sprite}" src="./skill-badge-${challenge.sprite}.webp" alt="" draggable="false">`;
   }
 
   // Shared illustrated artwork for non-interactive challenge tiles.
