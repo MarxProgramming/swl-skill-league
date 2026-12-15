@@ -1,4 +1,5 @@
 /* Coaching workspace. The large visible title is the native squad picker. */
+#main #directory{padding-top:0}
 #main #directoryRoot>.squad-banner{display:none}
 #main #directoryRoot .directory-tools{
   position:relative;display:flex;flex-direction:column;gap:0;padding:0;
@@ -47,7 +48,7 @@
   content:"";display:block;flex:none;mask:none;background:none;width:10px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateX(2px) rotate(135deg)
 }
 #directory #directoryRoot .directory-quick-switch>#directoryComplexNext::before,#directoryRoot .coach-mini>button:last-child::before{transform:translateX(-2px) rotate(-45deg)}
-#directoryRoot #complexJump{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;padding:3px 0}
+#directoryRoot #complexJump{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:3px 0}
 #directoryRoot #complexJump>span{margin:0;color:#b5a5cf;font-size:10px;font-weight:630;line-height:1.3;letter-spacing:.1em;text-transform:uppercase}
 #directoryRoot #complexJump>strong,#directoryRoot .coach-mini button:nth-child(2){color:#faf8ff;font-size:16px;font-weight:690;letter-spacing:-.02em;line-height:1.3;white-space:normal}
 #directoryRoot #complexJump>strong:after{width:15px;height:15px}
@@ -94,19 +95,19 @@
   border-radius:12px;padding:0;height:auto;min-height:74px;background:#11101d;border:1px solid #42394e
 }
 #directoryRoot .directory-quick-cell.level-1{background:linear-gradient(150deg,#392856,#2c2144);border-color:#8a63c5}
-#directoryRoot .directory-quick-cell.level-2{background:linear-gradient(150deg,#183637,#132e30);border-color:#3a7868}
+#directoryRoot .directory-quick-cell.level-2{background:linear-gradient(150deg,#2a3021,#1e241e);border-color:#65763c}
 #directoryRoot .directory-quick-cell .directory-quick-skill{
   display:flex;flex-direction:column;justify-content:flex-start;align-items:center;flex:1;gap:5px;
   background:transparent;padding:10px 4px 8px;height:auto;border-radius:inherit;color:#d3cde3;min-height:52px;opacity:1
 }
 #directoryRoot .directory-quick-skill.level-1{color:#d9c0ff}
-#directoryRoot .directory-quick-skill.level-2{color:#a5f5da}
+#directoryRoot .directory-quick-skill.level-2{color:var(--studio-mint)}
 #directoryRoot .directory-quick-skill>span:first-child{
   flex:none;display:flex;align-items:center;justify-content:center;padding:0;width:21px;height:21px;line-height:1;border-radius:50%;
   font-size:0;border:1.5px solid #827697;color:#9189a2
 }
 #directoryRoot .directory-quick-skill.level-1>span:first-child{border-color:transparent;background:#c6a1ff;color:#2d174b}
-#directoryRoot .directory-quick-skill.level-2>span:first-child{border-color:transparent;background:var(--studio-mint);color:#0b3831;width:27px;border-radius:12px}
+#directoryRoot .directory-quick-skill.level-2>span:first-child{border-color:transparent;background:var(--studio-mint);color:#263412;width:27px;border-radius:12px}
 #directoryRoot .directory-quick-skill:not(.level-0)>span:first-child:before,
 #directoryRoot .directory-quick-skill.level-2>span:first-child:after{content:"";height:9px;width:5px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(42deg)}
 #directoryRoot .directory-quick-skill strong{display:block;min-height:0;color:inherit;font-size:11px;letter-spacing:-.005em;font-weight:630;line-height:1.25;text-align:center;min-width:0;max-width:100%}
@@ -176,7 +177,7 @@
 #directoryRoot .circuit-members li{padding-block:9px;border-color:#ffffff14}
 #directoryRoot .circuit-members li>strong{font-size:14px;font-weight:640;letter-spacing:-.015em}
 #directoryRoot .circuit-members .v4-mark-button{opacity:1;min-width:42px;min-height:42px;border-radius:12px}
-#directoryRoot .circuit-members .v4-mark-button.mark-2[aria-pressed=true]{background:#153a33;border-color:#45977b;color:var(--studio-mint)}
+#directoryRoot .circuit-members .v4-mark-button.mark-2[aria-pressed=true]{background:#333e20;border-color:#9dbb57;color:var(--studio-mint)}
 @media(max-width:640px){
  #main #directoryRoot #squadCircuit:not([hidden]){margin:12px 0 0;padding:0 11px;background:none;border:0}
  #directoryRoot #squadCircuit .circuit-heading{margin-bottom:8px}
@@ -238,7 +239,7 @@
 #tracker #profileSkills .skill-grid{gap:11px}
 #tracker #profileSkills .skill-cell{border-radius:14px;background:#12101d;border:1px solid #49405d;box-shadow:none;min-width:0}
 #tracker #profileSkills .skill-cell[data-status="1"]{border-color:#7958aa;background:linear-gradient(140deg,#35274f,#2a203f)}
-#tracker #profileSkills .skill-cell[data-status="2"]{border-color:#367568;background:linear-gradient(140deg,#193736,#142a2e)}
+#tracker #profileSkills .skill-cell[data-status="2"]{border-color:#6d803e;background:linear-gradient(140deg,#2a3021,#1d221d)}
 #tracker #profileSkills .skill-cell .skill{background:transparent;border-radius:inherit;box-shadow:none;opacity:1}
 #tracker #profileSkills .skill-cell .skill-name{font-size:15px;font-weight:650;letter-spacing:-.012em;line-height:1.3;overflow-wrap:anywhere;color:#f7f5ff}
 #tracker .skill-cell .skill-index{color:#c0b8d0}
@@ -246,11 +247,11 @@
 #tracker .skill-cell .skill-points small{color:#d2cfde;font-size:10px}
 #tracker .skill-cell .skill-status{border-radius:10px;color:#c4bed4;border:1px solid #5e5574;background:#211e32;font-size:18px}
 #tracker .skill[data-status="1"] .skill-status{border-color:transparent;background:#cab0ff;color:#321b52}
-#tracker .skill[data-status="2"] .skill-status{border-color:transparent;background:var(--studio-mint);color:#103b34}
+#tracker .skill[data-status="2"] .skill-status{border-color:transparent;background:var(--studio-mint);color:#263412}
 #tracker .skill[data-status="1"] .skill-points{color:#d6bcff}
 #tracker .skill[data-status="2"] .skill-points{color:var(--studio-mint)}
-#tracker .skill-cell .renewal-date{color:#c7dedb;font-weight:500}
-#tracker .skill-cell .skill-renewal [data-renewal-urgency=normal]{border-color:#a2d9cf45;background:#9cd4c710;color:#ceede5}
+#tracker .skill-cell .renewal-date{color:#d1d9c1;font-weight:500}
+#tracker .skill-cell .skill-renewal [data-renewal-urgency=normal]{border-color:#bace8f4d;background:#bace8f0c;color:#e0e7d0}
 #tracker .skill-cell .skill-renewal button:disabled{opacity:.78}
 #tracker .roster-management,#profileGoals .pg-method{border-radius:15px;border:1px solid #40384e;background:#181624;color:#ded7ec}
 @media(min-width:601px) and (max-width:900px){
@@ -296,7 +297,7 @@
 #profileGoals .pg-total strong span{font-size:.65em;color:#c6bed7}
 #profileGoals .pg-total small{margin:0;text-align:center;font-size:11px;color:var(--studio-muted);max-width:104px}
 #tracker #profileGoals .pg-progress{height:7px;background:#3a334c}
-#tracker #profileGoals .pg-progress i{background:linear-gradient(95deg,#5cd5be,#9af3d0)}
+#tracker #profileGoals .pg-progress i{background:linear-gradient(95deg,#a3ca49,var(--studio-mint))}
 #tracker #profileGoals .pg-plan-switch{padding:4px;gap:4px;border-radius:14px;background:var(--studio-inset);border-color:#433b55}
 #tracker #profileGoals .pg-plan-switch button{border-radius:10px;min-height:54px;padding:7px 5px;color:#c2b7d7}
 #tracker #profileGoals .pg-plan-switch button strong{font-size:13px;font-weight:680}
@@ -304,7 +305,7 @@
 #tracker #profileGoals .pg-plan-switch [aria-pressed=true] :is(span,strong){color:#251834;opacity:1}
 #tracker #profileGoals .pg-routines{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;grid-column:1/-1}
 #tracker #profileGoals .pg-routine{border-radius:12px;background:#100f1c;font-size:12px;color:#d4cde1;line-height:1.35;font-weight:600;min-height:44px;gap:9px;border:1px solid #41394f}
-#tracker #profileGoals .pg-routine:has(:checked){color:#b7f6df;background:#183333;border-color:#39695c}
+#tracker #profileGoals .pg-routine:has(:checked){color:#e1faa0;background:#2b321f;border-color:#65763c}
 #tracker #profileGoals .pg-routine input{width:18px;height:18px;flex:none;accent-color:var(--studio-mint)}
 #tracker #profileGoals .pg-lock-note{color:#b8aec9;font-size:11px}
 #tracker #profileGoals .pg-sections{margin-top:16px;gap:16px}
@@ -315,21 +316,21 @@
 #tracker #profileGoals .pg-progress-dots .filled{background:var(--studio-mint)}
 #tracker .pg-requirements .pg-cr{border-radius:14px;border:1px solid #443c58;background:#12111e}
 #tracker .pg-requirements .pg-cr.is-achieved{border-color:#69518c;background:linear-gradient(120deg,#302346,#211c31)}
-#tracker .pg-requirements .pg-cr.is-ready{border-color:#335e57;background:linear-gradient(120deg,#193232,#162429)}
+#tracker .pg-requirements .pg-cr.is-ready{border-color:#566535;background:linear-gradient(120deg,#282f20,#1a201b)}
 #tracker .pg-cr>summary{display:flex;align-items:center;padding:13px 14px;gap:12px;min-height:64px}
 #tracker .pg-cr .pg-cr-check{width:26px;height:26px;border-radius:50%;border:1px solid #504864;font-weight:750}
-#tracker .pg-cr.is-ready .pg-cr-check,#tracker .pg-skill.is-2 .pg-tick{background:var(--studio-mint);color:#12382f;border-color:transparent}
+#tracker .pg-cr.is-ready .pg-cr-check,#tracker .pg-skill.is-2 .pg-tick{background:var(--studio-mint);color:#263412;border-color:transparent}
 #tracker .pg-cr.is-achieved .pg-cr-check,#tracker .pg-skill.is-1 .pg-tick{background:#cbabff;color:#331e55;border-color:transparent}
 #tracker #profileGoals .pg-cr-title{gap:3px;min-width:0;line-height:1.25;flex:1;color:#f1eefb;font-size:15px}
 #tracker #profileGoals .pg-cr-title>small{font-size:10px;letter-spacing:.07em;line-height:1.35}
 #tracker #profileGoals .pg-cr-title :is(.pg-cr-fulfilled,.pg-cr-next){display:block;text-transform:none;font-size:12px;letter-spacing:0;font-weight:540;color:#c4b8d7;line-height:1.4;overflow-wrap:anywhere}
-#tracker #profileGoals .pg-cr.is-ready .pg-cr-fulfilled{color:#acddcf}
+#tracker #profileGoals .pg-cr.is-ready .pg-cr-fulfilled{color:#cddfac}
 #tracker #profileGoals .pg-cr.is-achieved .pg-cr-fulfilled{color:#dbc5fb}
-#tracker .pg-cr.is-ready .pg-cr-count,#tracker .pg-choice .pg-option-progress.is-ready{background:#21433d;color:var(--studio-mint)}
+#tracker .pg-cr.is-ready .pg-cr-count,#tracker .pg-choice .pg-option-progress.is-ready{background:#394425;color:var(--studio-mint)}
 #tracker .pg-cr.is-achieved .pg-cr-count{background:#493563;color:#eddcff}
 #tracker .pg-skill{border-radius:12px;background:#171523;border-color:#463f56}
-#tracker .pg-skill.is-2,#tracker .pg-choice.option-ready{background:#122322;border-color:#32574e;color:#a9eed8}
-#tracker .pg-skill.is-2 small,#tracker .pg-choice.option-ready .pg-option-progress{color:#a5e6d2}
+#tracker .pg-skill.is-2,#tracker .pg-choice.option-ready{background:#1e2419;border-color:#576338;color:#d8f18f}
+#tracker .pg-skill.is-2 small,#tracker .pg-choice.option-ready .pg-option-progress{color:#d6e5ab}
 #tracker .pg-skill.is-1{background:#241b37;border-color:#634c83}
 #tracker .pg-skill:disabled{opacity:1}
 @media(max-width:640px){
@@ -395,4 +396,20 @@
 }
 @media(max-width:900px){
  #tracker #athleteTitle{padding-bottom:6px;margin-bottom:-6px}
+}
+
+/* Leave a single readable line in the picker, retaining the accessible label. */
+#directoryRoot #complexJump>span,
+#tracker #profileGoals .pg-lock-note,
+#tracker #profileGoals:not([data-goal-plan=junior]) .pg-overview .pg-kicker{
+  position:absolute;margin:-1px!important;padding:0;clip-path:inset(50%);width:1px;height:1px;
+  white-space:nowrap;overflow:hidden;border:0
+}
+#tracker .skill-cell .skill-renewal button[data-renewal-urgency=normal]:disabled{display:none}
+#profileBadgeProgress .pb-card.is-earned .pb-caption{justify-content:flex-start;gap:4px;flex-wrap:wrap}
+#profileBadgeProgress .pb-current-marks{margin-left:auto}
+@media(max-width:370px){
+ #profileBadgeProgress>.award-disclosure>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #profileBadgeProgress .award-preview{grid-column:1/-1;grid-row:2;justify-content:flex-start;margin:0}
+ #profileBadgeProgress .award-arrow{grid-column:2;grid-row:1}
 }

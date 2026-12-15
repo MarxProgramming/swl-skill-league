@@ -35,11 +35,11 @@
       <path d="M93 18v13m-12-15h24M145 41l8-10m-5-4 11 9" stroke="currentColor" stroke-width="9"/>
       <circle class="game-art-depth" cx="96" cy="98" r="67"/>
       <circle class="game-art-face" cx="93" cy="93" r="67"/>
-      <circle cx="93" cy="93" r="57" fill="#152737" stroke="#e1fff6" stroke-width="2"/>
+      <circle cx="93" cy="93" r="57" fill="#152737" stroke="#f3ffdb" stroke-width="2"/>
       <circle cx="93" cy="93" r="49" stroke="currentColor" stroke-width="4" pathLength="60" stroke-dasharray=".15 2.35" opacity=".55"/>
       <path d="M93 44a49 49 0 0 1 49 49" stroke="white" stroke-width="4"/>
       <path d="m93 93 25-27" stroke="currentColor" stroke-width="7"/>
-      <circle cx="93" cy="93" r="9" fill="#152737" stroke="#b4f8e1" stroke-width="5"/>
+      <circle cx="93" cy="93" r="9" fill="#152737" stroke="#e3fb9f" stroke-width="5"/>
       <path d="M74 122h38" stroke="currentColor" stroke-width="5"/>`,
     team: `
       <path d="M57 51H26q0 48 45 48m59-48h30q0 48-45 48" stroke="#bd7736" stroke-width="11"/>
@@ -60,7 +60,7 @@
       <g transform="translate(93 99)" stroke="#231d37" stroke-width="2">
         <path d="M0 0 -22-54a58 58 0 0 1 44 0Z" fill="#bebaef"/>
         <path d="M0 0 22-54a58 58 0 0 1 32 32Z" fill="#7558b2"/>
-        <path d="M0 0 54-22a58 58 0 0 1 0 44Z" fill="#96f6de"/>
+        <path d="M0 0 54-22a58 58 0 0 1 0 44Z" fill="#d5fa70"/>
         <path d="M0 0 54 22a58 58 0 0 1-32 32Z" fill="#694da4"/>
         <path d="M0 0 22 54a58 58 0 0 1-44 0Z" fill="#ffc583"/>
         <path d="M0 0-22 54a58 58 0 0 1-32-32Z" fill="#7455b2"/>
@@ -182,11 +182,11 @@
   function average(id){const rating=ratingsSummary[id];return rating?.votes?rating.sum/rating.votes:-1;}
   function hottestId(){const rated=descriptions.filter(info=>ratingsSummary[info.id]?.votes);return rated.sort((a,b)=>average(b.id)-average(a.id)||(ratingsSummary[b.id].votes-ratingsSummary[a.id].votes))[0]?.id||null;}
   function rankedGames(){return descriptions.slice().sort((a,b)=>sortMode==='played'?(ratingsSummary[b.id]?.plays||0)-(ratingsSummary[a.id]?.plays||0)||average(b.id)-average(a.id):average(b.id)-average(a.id)||(ratingsSummary[b.id]?.votes||0)-(ratingsSummary[a.id]?.votes||0));}
-  function ratingLabel(id){const rating=ratingsSummary[id];return rating?.votes?`★ ${(rating.sum/rating.votes).toFixed(1)} / 10`:'☆ Not rated yet';}
+  function ratingLabel(id){const rating=ratingsSummary[id];return !rating?'☆ Rate game':rating.votes?`★ ${(rating.sum/rating.votes).toFixed(1)} / 10`:'☆ Not rated yet';}
   function playLabel(id){const value=ratingsSummary[id]?.plays;return value===undefined?'Plays loading…':`${value} ${value===1?'play':'plays'}`;}
   function pauseForRating(){if(current){moduleFor(current)?.deactivate();moduleFor(current)?.mount(mounted.get(current),options);}}
   function rateGame(id){if(!active)return;pauseForRating();ratingsApi?.openForGame(id);}
-  function updateGameStats(){if(!current||!liveRating)return;const info=descriptions.find(item=>item.id===current);liveRating.textContent=ratingLabel(current)+' · Rate';liveRating.setAttribute('aria-label','Rate '+info.name);livePlays.textContent=playLabel(current);livePlays.setAttribute('title','Completed or reviewed games');liveHot.hidden=hottestId()!==current;}
+  function updateGameStats(){if(!current||!liveRating)return;const info=descriptions.find(item=>item.id===current);liveRating.textContent=ratingLabel(current)+(ratingsSummary[current]?' · Rate':'');liveRating.setAttribute('aria-label','Rate '+info.name);livePlays.textContent=playLabel(current);livePlays.setAttribute('title','Completed or reviewed games');liveHot.hidden=hottestId()!==current;}
   function ratingButton(){const button=node('button','quiet games-pending-ratings','Finish ratings');button.type='button';button.hidden=!pendingCount;button.addEventListener('click',()=>{if(!active)return;pauseForRating();ratingsApi?.openPending();});ratingButtons.push(button);return button;}
   function renderCards(){if(!cards||ratingsApi?.getState().current)return;
     const signature=JSON.stringify([sortMode,descriptions.map(info=>{const rating=ratingsSummary[info.id];return rating?[rating.votes,rating.sum,rating.plays]:null;})]);
@@ -207,8 +207,9 @@
       play.dataset.gameAction='play';play.append(node('span','','Play'),smallIcon('arrow'));play.addEventListener('click',()=>openGame(info.id));
       const rating=ratingsSummary[info.id],stats=node('div','game-card-stats'),ratingGroup=node('div','game-card-rating-group');
       const rate=node('button','game-card-rate',ratingLabel(info.id));rate.type='button';rate.dataset.gameAction='rate';rate.setAttribute('aria-label','Rate '+info.name);rate.addEventListener('click',()=>rateGame(info.id));
-      ratingGroup.append(rate,node('span','game-card-votes',rating?`${rating.votes} ${rating.votes===1?'vote':'votes'}`:'Ratings loading…'));
-      const plays=node('span','game-card-plays',playLabel(info.id));plays.setAttribute('title','Completed or reviewed games');stats.append(ratingGroup,plays);
+      ratingGroup.append(rate);
+      if(rating)ratingGroup.append(node('span','game-card-votes',`${rating.votes} ${rating.votes===1?'vote':'votes'}`));
+      const plays=node('span','game-card-plays',playLabel(info.id));plays.setAttribute('title','Completed or reviewed games');stats.append(ratingGroup);if(rating)stats.append(plays);
       const footer=node('div','game-card-footer');
       footer.append(stats,play);
       card.dataset.gameId=info.id;

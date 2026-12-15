@@ -1684,8 +1684,7 @@ html:has(body.no-motion){scroll-behavior:auto}
   </div>
 
   <section id="programmeMenu" class="programme-menu" aria-labelledby="programmeMenuTitle">
-    <div class="studio-contours" aria-hidden="true"></div>
-    <div class="programme-heading"><h1 id="programmeMenuTitle">Choose your <span>squad</span></h1></div>
+    <div class="programme-heading"><img class="menu-mark" src="./swl-logo.png" width="2000" height="1125" alt="SWL Gymnastics"><h1 id="programmeMenuTitle">Choose your <span>squad</span></h1></div>
     <div class="programme-cards" id="programmeChoices">
       <button type="button" class="programme-card" data-programme="junior"><span class="programme-card-title">Junior squads</span><span class="programme-card-copy">Monday, Tuesday, Friday and Saturday</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" class="programme-card" data-programme="floor"><span class="programme-card-title">Floor &amp; vault</span><span class="programme-card-copy">Morning and afternoon squads</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1693,7 +1692,7 @@ html:has(body.no-motion){scroll-behavior:auto}
       <button type="button" class="programme-card" data-programme="all"><span class="programme-card-title">All squads</span><span class="programme-card-copy">Every squad together</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div id="squadChoices" hidden>
-      <button type="button" class="studio-back" data-squad-back>← All programmes</button>
+      <button type="button" class="studio-back" data-squad-back><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>All programmes</button>
       <h2 id="squadChoicesTitle" tabindex="-1"></h2>
       <div id="squadChoiceList" role="group" aria-labelledby="squadChoicesTitle"></div>
     </div>
@@ -1846,7 +1845,7 @@ html:has(body.no-motion){scroll-behavior:auto}
 <script src="./celebration.js?v=20261031-v5"></script>
 <script src="./v3-rankings.js?v=studio-20261215"></script>
 <script src="./placement.js?v=20261103-52"></script>
-<script src="./games-loader.js?v=studio-20261215"></script>
+<script src="./games-loader.js?v=lime-20261215"></script>
 <link rel="stylesheet" href="./podium-spin.css?v=20261109-tap">
 <script src="./podium-spin.js?v=studio-20261215"></script>
 <link rel="stylesheet" href="./interaction-polish.css?v=20261118-polish">
@@ -1867,7 +1866,7 @@ html:has(body.no-motion){scroll-behavior:auto}
 <script src="./birthday.js?v=20261108"></script>
 <script src="./roster-management.js?v=20261201-isabella"></script>
 <script src="./coaching.js?v=studio-20261215"></script>
-<script src="./v2.js?v=studio-20261215"></script>
+<script src="./v2.js?v=lime-20261215"></script>
 <script src="./achievement-50.js?v=20261211-badge-layout"></script>
 <script src="./challenge.js?v=20261103-52"></script>
 <script src="./badge-notices.js?v=20261118-polish"></script>
@@ -1879,10 +1878,10 @@ html:has(body.no-motion){scroll-behavior:auto}
 <script src="./perfect-confirm.js?v=20261101-profile"></script>
 <link rel="stylesheet" href="./ui-polish.css?v=awards-polish-20261121">
 <link rel="stylesheet" href="./theme.css?v=20261125-routine-layout">
-<link rel="stylesheet" href="./studio.css?v=studio-20261215">
-<link rel="stylesheet" href="./studio-training.css?v=studio-20261215">
-<link rel="stylesheet" href="./studio-analytics.css?v=studio-20261215">
-<link rel="stylesheet" href="./studio-games.css?v=studio-20261215">
+<link rel="stylesheet" href="./studio.css?v=lime-20261215">
+<link rel="stylesheet" href="./studio-training.css?v=lime-20261215">
+<link rel="stylesheet" href="./studio-analytics.css?v=lime-20261215">
+<link rel="stylesheet" href="./studio-games.css?v=lime-20261215">
 <script>
 (() => {
   'use strict';
@@ -2328,7 +2327,7 @@ html:has(body.no-motion){scroll-behavior:auto}
   const isCoachParticipant = gymnast => squadMemberships(gymnast).includes('coaches');
   const isFloorGroup = group => /floor.*vault/i.test(group);
   const isAfternoonFloorGroup = group => isFloorGroup(group) && (/Saturday Afternoon/i.test(group) || group === 'Saturday Floor and Vault');
-  const defaultGroupLabel = coach => coachingGroupKey(coach) === 'coaches' ? 'Coaches' : coach === 'floor' ? 'All floor & vault squads' : coach === 'afternoon' ? 'All Saturday afternoon floor & vault' : coach === 'junior' ? 'All junior squads' : coach === 'senior' ? 'All senior squad' : coach === 'Dan' ? 'Dan’s senior squad' : coach === 'Isabella' ? 'Isabella’s senior squad' : coach === 'Marx' ? 'Marx’s senior squad' : coach === 'Saturday Floor and Vault' ? 'Saturday Afternoon Floor and Vault' : coach;
+  const defaultGroupLabel = coach => coachingGroupKey(coach) === 'coaches' ? 'Coaches' : coach === 'floor' ? 'All floor & vault squads' : coach === 'afternoon' ? 'All Saturday afternoon floor & vault' : coach === 'junior' ? 'All junior squads' : coach === 'senior' ? 'All senior squads' : coach === 'Dan' ? 'Dan’s senior squad' : coach === 'Isabella' ? 'Isabella’s senior squad' : coach === 'Marx' ? 'Marx’s senior squad' : coach === 'Saturday Floor and Vault' ? 'Saturday Afternoon Floor and Vault' : coach;
   const groupLabel = coach => state?.squadLabels?.[coach] || defaultGroupLabel(coach);
   const defaultShortGroupLabel = coach => coachingGroupKey(coach) === 'coaches' ? 'Coaches' : coach === 'Dan' ? 'Dan · senior squad' : coach === 'Marx' ? 'Marx · senior squad' : /hannah.*floor.*vault/i.test(coach) ? 'Hannah · floor & vault' : /Saturday Morning/i.test(coach) ? 'Marx · Saturday morning floor & vault' : /Saturday Afternoon/i.test(coach) ? coach.replace('’s Saturday Afternoon Floor and Vault',' · Saturday afternoon floor & vault').replace('Saturday Afternoon Floor and Vault','Saturday afternoon · unassigned') : groupLabel(coach);
   const shortGroupLabel = coach => state?.squadLabels?.[coach] || defaultShortGroupLabel(coach);
@@ -3015,7 +3014,7 @@ html:has(body.no-motion){scroll-behavior:auto}
     $('saveStatus').textContent = damagedRecovery !== null ? 'Local recovery data needs attention · download recovery data'
       : unsaved
       ? (retryNeeded ? 'Unsaved changes · retry needed'
-        : sending ? 'Saving changes to the scores service…'
+        : sending ? 'Saving changes…'
           : recoveredPending ? 'Recovered unsaved changes · connecting…'
             : 'Changes queued · saving shortly…')
       : recoveryFailureWarning ? 'Some local recovery data is protected · reload to recover'
@@ -3024,10 +3023,10 @@ html:has(body.no-motion){scroll-behavior:auto}
       : gameSave.pendingSaveCount ? (gameSave.retryNeeded ? 'Game data pending here · retry saving' : 'Saving game ratings and plays…')
       : importing ? 'Restoring backup to the scores service…'
         : saveError ? 'Backup restore unconfirmed · refresh scores'
-        : reading && !hasLoaded ? 'Loading scores from the scores service…'
+        : reading && !hasLoaded ? 'Loading scores…'
           : !hasLoaded ? 'Scores not loaded · refresh to reconnect'
             : !connected ? 'Offline · changes will be kept on this device'
-              : `All changes saved to the scores service${time ? ' · ' + time : ''}`;
+              : `All changes saved${time ? ' · ' + time : ''}`;
 
     const sync = $('syncIndicator');
     if (sync) {
@@ -3458,7 +3457,7 @@ html:has(body.no-motion){scroll-behavior:auto}
     const groups = rosterGroupOptions();
     if (!['all','floor','afternoon','senior','junior','overall'].includes(leaderboardGroup) && !groups.includes(leaderboardGroup)) leaderboardGroup = 'all';
     if ($('leaderboardGroup')) {
-      const options=[['all','Overall · all squads'],['floor','All floor & vault squads'],['afternoon','All Saturday afternoon floor & vault'],['senior','All senior squad'],['junior','All junior squads'],...groups.map(g=>[g,shortGroupLabel(g)]),['overall','Overall · all squads + coaches']].map(([id,label])=>`<option value="${escapeHTML(id)}">${escapeHTML(label)}</option>`).join('');
+      const options=[['all','Overall · all squads'],['floor','All floor & vault squads'],['afternoon','All Saturday afternoon floor & vault'],['senior','All senior squads'],['junior','All junior squads'],...groups.map(g=>[g,shortGroupLabel(g)]),['overall','Overall · all squads + coaches']].map(([id,label])=>`<option value="${escapeHTML(id)}">${escapeHTML(label)}</option>`).join('');
       stableHTML($('leaderboardGroup'),options);
       $('leaderboardGroup').value=leaderboardGroup;
       $('leaderboardGroup').disabled=!hasLoaded;
@@ -3474,9 +3473,10 @@ html:has(body.no-motion){scroll-behavior:auto}
     }
     const filteredGymnasts = groupGymnasts.filter(g=>inLeaderboardAge(g,leaderboardAge));
 
-    const squadLabel = leaderboardGroup === 'all' ? 'All squads' : leaderboardGroup === 'senior' ? 'All senior squad' : leaderboardGroup === 'overall' ? 'Overall · all squads + coaches' : groupLabel(leaderboardGroup);
+    const squadLabel = leaderboardGroup === 'all' ? 'All squads' : leaderboardGroup === 'senior' ? 'All senior squads' : leaderboardGroup === 'overall' ? 'Overall · all squads + coaches' : groupLabel(leaderboardGroup);
     window.SWLSquadThemes?.mount($('dashboard'),leaderboardGroup,squadLabel);
     if ($('leaderboardScope')) $('leaderboardScope').textContent = `${apparatusLabel()} · ${squadLabel} · ${ageCategoryLabel(leaderboardAge)}${hasLoaded ? ` · ${filteredGymnasts.length} ${leaderboardGroup==='coaches'?(filteredGymnasts.length===1?'coach':'coaches'):(leaderboardGroup==='overall'?'participant':'gymnast')+(filteredGymnasts.length===1?'':'s')}` : ''}${leaderboardGroup==='coaches'?'':` · age reached in ${londonYear()}`}`;
+    $('boards').classList.toggle('age-filtered',leaderboardAge!=='all');
     $('leaderboardFilterSummary').textContent = `${squadLabel} · ${ageCategoryLabel(leaderboardAge)}`;
     const all = filteredGymnasts.map(g => summary(g.id, apparatusScore()));
 
@@ -3981,7 +3981,7 @@ html:has(body.no-motion){scroll-behavior:auto}
     if(!choosingProgramme || currentView!=='home')return;
     const options=hasLoaded?programmeGroups(choosingProgramme):[];
     const groups=[...options, ...(choosingProgramme==='floor'&&options.some(isAfternoonFloorGroup)?['afternoon']:[]),choosingProgramme];
-    const groupNames={floor:'All floor & vault squads',afternoon:'All Saturday afternoon squads',junior:'All junior squads',senior:'All senior squad'};
+    const groupNames={floor:'All floor & vault squads',afternoon:'All Saturday afternoon squads',junior:'All junior squads',senior:'All senior squads'};
     const choices=groups.map(id=>{
       const name=groupNames[id]||groupLabel(id);
       const n=GYMNASTS.filter(g=>inLeaderboardGroup(g,id)).length;

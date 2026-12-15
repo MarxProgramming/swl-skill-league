@@ -349,7 +349,7 @@
     const clear=directory.querySelector('#directoryComplexClear');if(clear){clear.hidden=!complex;clear.disabled=!data.hasLoaded;}
     directory.querySelector('#directoryComplexHint').textContent=complex?(data.canEdit===false?'Scoring is locked. You can view the three marks below each name.':'✓ Achieved · ✓✓ Perfect. HS = handstand · CW = cartwheel.'): 'One complex at a time. Your choice appears below every gymnast.';
     const squadSelect=directory.querySelector('#directoryGroups');
-    const squadOptions=[['all','All squads'],['floor','All floor & vault'],['afternoon','All Saturday afternoon floor & vault'],['senior','All senior squad'],['junior','All junior squads'],...groups.map(g=>[g,g==='coaches'?'Coaches':data.shortGroupLabel(g)]),['overall','Overall · all squads + coaches']];
+    const squadOptions=[['all','All squads'],['floor','All floor & vault'],['afternoon','All Saturday afternoon floor & vault'],['senior','All senior squads'],['junior','All junior squads'],...groups.map(g=>[g,g==='coaches'?'Coaches':data.shortGroupLabel(g)]),['overall','Overall · all squads + coaches']];
     if(!squadOptions.some(([id])=>id===directoryGroup))squadOptions.push([directoryGroup,groupName(directoryGroup)]);
     commitHTML(squadSelect,squadOptions.map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join(''));
     squadSelect.value=directoryGroup;squadSelect.disabled=!data.hasLoaded;
@@ -549,7 +549,7 @@
     return [...new Set(ids)].filter(id=>!data?.hasLoaded||data.gymnasts.some(g=>g.id===id));
   }
   function analyticsSquadOptions(groups) {
-    return [{id:'all',name:'All squads'},{id:'floor',name:'All floor & vault'},{id:'afternoon',name:'All Saturday afternoon floor & vault'},{id:'senior',name:'All senior squad'},{id:'junior',name:'All junior squads'},...groups.map(id=>({id,name:groupName(id)})),{id:'overall',name:'Overall · all squads + coaches'}];
+    return [{id:'all',name:'All squads'},{id:'floor',name:'All floor & vault'},{id:'afternoon',name:'All Saturday afternoon floor & vault'},{id:'senior',name:'All senior squads'},{id:'junior',name:'All junior squads'},...groups.map(id=>({id,name:groupName(id)})),{id:'overall',name:'Overall · all squads + coaches'}];
   }
   function comparisonPeople() {
     return analyticsCompareGroup?data.gymnasts.filter(g=>inGroup(g,analyticsCompareGroup)&&(analyticsAge==='all'||ageOf(g)===analyticsAge)):[];
@@ -603,7 +603,7 @@
     const host=analytics.querySelector('#analyticsContent');if(!data.hasLoaded){analytics.querySelector('#analyticsCompareGroup').disabled=true;commitHTML(analytics.querySelector('#analyticsComparisonSummary'),'');commitHTML(host,'<p class="v2-empty" role="status">Loading your training picture…</p>');return;}
     const people=candidates.filter(g=>analyticsGymnast==='all'||g.id===analyticsGymnast);
     let aggregated;const getAggregate=()=>aggregated||(aggregated=aggregate(people));
-    const scope=analyticsGymnast==='all'?(analyticsGroup==='all'?'All squads':analyticsGroup==='senior'?'All senior squad':analyticsGroup==='overall'?'Overall · all squads + coaches':groupName(analyticsGroup)):people[0]?.name;
+    const scope=analyticsGymnast==='all'?(analyticsGroup==='all'?'All squads':analyticsGroup==='senior'?'All senior squads':analyticsGroup==='overall'?'Overall · all squads + coaches':groupName(analyticsGroup)):people[0]?.name;
     const ageScope=analyticsAge==='all'?'All ages':ageLabel(ageGroups().find(c=>c.id===analyticsAge)),fullScope=apparatusLabel()+' · '+scope+' · '+ageScope;
     const cohortPeople=squadPeople.filter(g=>analyticsGymnast==='all'||g.id===analyticsGymnast);
     const overview=()=>{const a=getAggregate(),c=a.counts;return `<div class="analytics-wide a31-selected-scope"><div><p class="analytics-scope${analyticsGymnast!=='all'&&heatClass(analyticsGymnast)?' '+heatClass(analyticsGymnast):''}">${esc(scope)} ${analyticsGymnast!=='all'?coachBadge(people[0])+' '+fireBadge(analyticsGymnast)+' '+achievementBadge(people[0]):''}<span>· ${esc(ageScope)} · ${people.length} ${countNoun(analyticsGroup,people.length)}</span></p></div>${analyticsGymnast!=='all'?`<button type="button" class="quiet" data-gymnast="${esc(analyticsGymnast)}">Open skills ↗</button>`:''}</div>

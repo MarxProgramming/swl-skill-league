@@ -61,7 +61,7 @@
 #games .game-card--stickit {--game-color:#a1eeff;--game-deep:#488ddb}
 #games .game-card--draft {--game-color:#b4c2ff;--game-deep:#7276de}
 #games .game-card--letters {--game-color:#ffb7db;--game-deep:#c260dc}
-#games .game-card--handstand {--game-color:#98f4d6;--game-deep:#43b5bb}
+#games .game-card--handstand {--game-color:var(--studio-mint);--game-deep:#809344}
 #games .game-card--addon {--game-color:#e1bdff;--game-deep:#b56fee}
 #games .game-card {
   --game-gutter: clamp(18px,2vw,26px);
@@ -541,9 +541,9 @@ body:not(.swl-handstand-playing):not(.swl-shuffle-playing) #games .games-toolbar
 #games .swlt-error:empty {display:none}
 #games .swlt-setup h4 {margin-top:18px}
 #games .swlt-tag {
-  border-color:#9df6d93b;
-  color:#a7fadd;
-  background:#8becd014;
+  border-color:#d5fa703b;
+  color:var(--studio-mint);
+  background:#d5fa7014;
   border-radius:12px;
 }
 #games :is(.swlt-tag,.swlt-rule-mark,.swl-team-rule-icon) {font-variant-numeric:tabular-nums}
@@ -589,7 +589,7 @@ body:not(.swl-handstand-playing):not(.swl-shuffle-playing) #games .games-toolbar
 /* Keep special wheel segments distinct from exercises in both modes. */
 #games .swlw-modes {background:var(--game-inset);border-color:var(--game-line)}
 #games .swlw-mode[aria-pressed=true] {background:#382a51;color:#e9d6ff;border-color:#c29aff5e}
-#games .swlw-mode[data-mode=crazy][aria-pressed=true] {background:#23403e;color:#b1ffe7;border-color:#9dffe255}
+#games .swlw-mode[data-mode=crazy][aria-pressed=true] {background:#313b21;color:#e6ffa2;border-color:#d5fa7055}
 #games .swlw-pointer {filter:drop-shadow(0 3px 2px #100826b3) drop-shadow(0 0 8px #ceacf56b)}
 #games .swlw-pointer::before {background:linear-gradient(135deg,#fff,#d5afff 50%,#9666d6)}
 #games .swlw-pointer::after {background:#fff;border-color:#49306795}
@@ -601,13 +601,13 @@ body:not(.swl-handstand-playing):not(.swl-shuffle-playing) #games .games-toolbar
 #games .swlw-game:not(.is-crazy) .swlw-stage::before {background:radial-gradient(closest-side,#9e6aed54 40%,transparent)}
 #games .swlw-game:not(.is-crazy) .swlw-segment[data-kind=exercise]>:is(path,circle) {fill:#342950}
 #games .swlw-game:not(.is-crazy) .swlw-segment[data-kind=exercise]:nth-child(even)>:is(path,circle) {fill:#594384}
-#games .swlw-segment[data-kind=coach-next]>:is(path,circle) {fill:#95efd6}
+#games .swlw-segment[data-kind=coach-next]>:is(path,circle) {fill:var(--studio-mint)}
 #games .swlw-segment.is-selected>:is(path,circle) {stroke:#ffedb9}
 #games .swlw-result::before {display:none}
 #games .swlw-result-title {letter-spacing:-.04em}
 #games .swlw-result-detail {color:#cec5df}
-#games .swlw-result.has-result {background:linear-gradient(135deg,#233937,#191c28);border-color:#9ff8e06b}
-#games .swlw-result.has-result .swlw-result-label {color:#a7ffe8}
+#games .swlw-result.has-result {background:linear-gradient(135deg,#2c3420,#191c28);border-color:#d5fa706b}
+#games .swlw-result.has-result .swlw-result-label {color:var(--studio-mint)}
 #games .swlw-game:not(.is-crazy) .swlw-spin {
   color:#211633;
   background:linear-gradient(125deg,#dcc5ff,#c39aff);

@@ -5,7 +5,7 @@
   --report-surface: var(--studio-raised);
   --report-track: #a398c326;
   --report-fill: linear-gradient(90deg, #8d70db, var(--studio-accent));
-  --report-mint: var(--studio-mint, #8df0cd);
+  --report-mint: var(--studio-mint, #d5fa70);
 }
 #analytics #analyticsRoot .a31-grid {
   grid-template-columns: minmax(0, 1fr);
@@ -205,7 +205,7 @@
   border-radius: 13px;
 }
 #analyticsRoot .pg-readiness-achieved { --stage: #d6b4ff; --stage-wash: #9f64ee2b; --stage-edge: #bb8bff52; }
-#analyticsRoot .pg-readiness-ready { --stage: var(--report-mint); --stage-wash: #40d19724; --stage-edge: #74e0b550; }
+#analyticsRoot .pg-readiness-ready { --stage: var(--report-mint); --stage-wash: #b2da5322; --stage-edge: #bddd6e55; }
 #analyticsRoot .pg-readiness-super { --stage: #ffdc8a; --stage-wash: #e8a94631; --stage-edge: #ffd48163; }
 #analyticsRoot :is(.pg-ranked-number, .a31-standing-rank, .a31-chart-rank) {
   font: 650 17px/1.25 var(--font-score);
@@ -516,3 +516,19 @@
 @media (pointer: coarse) {
   #analytics #analyticsRoot select { font-size: 16px; }
 }
+
+/* Keep the selected squad visible once, on the control that changes it. */
+#main #analytics{padding-top:0}
+#main #analyticsRoot>.squad-banner{display:none}
+#analytics #analyticsRoot>.analytics-controls51{
+  position:relative;isolation:isolate;background:linear-gradient(106deg,#31254d,#382860 58%,#271d41);
+  border:1px solid #8e69db57;border-bottom:0
+}
+#analyticsRoot>.analytics-controls51:before{
+  content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background-image:var(--squad-banner-image);background-size:var(--squad-banner-size,auto);
+  mask-image:linear-gradient(90deg,#0001,#000);filter:brightness(1.5)
+}
+#analyticsRoot .analytics-controls51 :is(label,.analytics-control-label){color:#e1d1fa}
+#analytics #analyticsRoot #analyticsGroup{font-size:16px;letter-spacing:-.016em;background-color:#171127;border-color:#b79bde77}
+#profileInsights .profile-insights:has([data-personal-scope=combined][aria-pressed=true])>.pi-totals{display:none}
