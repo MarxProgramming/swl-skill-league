@@ -1852,7 +1852,7 @@ html:has(body.no-motion){scroll-behavior:auto}
 <script src="./interaction-polish.js?v=20261118-polish"></script>
 <script src="./hold-clear.js?v=20261109"></script>
 <script src="./training-focus.js?v=20261118-polish"></script>
-<script src="./skills-catalogue.js?v=studio-20261215"></script>
+<script src="./skills-catalogue.js?v=spring-20261215"></script>
 <script src="./v4-search.js?v=studio-20261215"></script>
 <script src="./directory-attendance.js?v=20261105-analytics-selection"></script>
 <script src="./gymnast-progress.js?v=20261118-polish"></script>
@@ -1865,8 +1865,9 @@ html:has(body.no-motion){scroll-behavior:auto}
 <link rel="stylesheet" href="./training-focus.css?v=20261118-polish">
 <script src="./birthday.js?v=20261108"></script>
 <script src="./roster-management.js?v=20261201-isabella"></script>
-<script src="./coaching.js?v=studio-20261215"></script>
-<script src="./v2.js?v=circuit-steps-20261215"></script>
+<script src="./squad-tools.js?v=spring-20261215"></script>
+<script src="./coaching.js?v=spring-20261215"></script>
+<script src="./v2.js?v=spring-20261215"></script>
 <script src="./achievement-50.js?v=20261211-badge-layout"></script>
 <script src="./challenge.js?v=20261103-52"></script>
 <script src="./badge-notices.js?v=20261118-polish"></script>
@@ -1879,7 +1880,7 @@ html:has(body.no-motion){scroll-behavior:auto}
 <link rel="stylesheet" href="./ui-polish.css?v=awards-polish-20261121">
 <link rel="stylesheet" href="./theme.css?v=20261125-routine-layout">
 <link rel="stylesheet" href="./studio.css?v=lime-20261215">
-<link rel="stylesheet" href="./studio-training.css?v=lime-20261215">
+<link rel="stylesheet" href="./studio-training.css?v=spring-20261215">
 <link rel="stylesheet" href="./studio-analytics.css?v=lime-20261215">
 <link rel="stylesheet" href="./studio-games.css?v=lime-20261215">
 <script>
@@ -3451,6 +3452,7 @@ html:has(body.no-motion){scroll-behavior:auto}
   function renderBoards() {
     renderV2();
     if(currentView==='home')renderSquadChoices();
+    if (currentView === 'catalogue') refreshCatalogue();
     if (currentView !== 'dashboard') return;
     stableHTML($('leaderboardApparatus'), apparatusSwitch());
     $('apparatusNote').textContent = apparatus === 'vault' ? 'Vault scores stand alone.' : apparatus === 'combined' ? 'Floor + Vault totals together.' : 'Floor scoring · compare foundations and progress.';
@@ -3461,6 +3463,7 @@ html:has(body.no-motion){scroll-behavior:auto}
       stableHTML($('leaderboardGroup'),options);
       $('leaderboardGroup').value=leaderboardGroup;
       $('leaderboardGroup').disabled=!hasLoaded;
+      window.SWLSquadTools.bindSquads($('leaderboardGroup'));
     }
     const groupGymnasts = GYMNASTS.filter(g=>inLeaderboardGroup(g,leaderboardGroup));
     if (!['all','unknown',...AGE_CATEGORIES.map(category=>category.id)].includes(leaderboardAge)) leaderboardAge = 'all';
@@ -3491,7 +3494,7 @@ html:has(body.no-motion){scroll-behavior:auto}
     $('emptyNote').textContent = !all.length
       ? 'No gymnasts match this squad and age group. Choose All ages or another squad.'
       : 'No points in this selection yet. Positions are alphabetical until scores are recorded.';
-    const boards = apparatusBoards();
+    const boards = apparatusBoards().filter(board=>board.id!=='handstands'||!window.SWLSquadTools.isJunior(leaderboardGroup));
     const boardHTML = boards.map((board, index) => window.SWLRankings.renderBoard({
       board, index, rows:standings(board.scoreCategory || board.id, leaderboardGroup, leaderboardAge),
       max:summary('g01',board.scoreCategory || board.id).max, squad:apparatusLabel() + ' · ' + squadLabel, age:ageCategoryLabel(leaderboardAge),
@@ -3679,14 +3682,14 @@ html:has(body.no-motion){scroll-behavior:auto}
 
 
   function profileSkillsHTML() {
-    return `      ${DISPLAY_COMPLEXES.map(({category,tier,label}) => `
+    return `      ${DISPLAY_COMPLEXES.map(({category,tier,label},index) => `
         <section
           class="complex"
           data-complex="${category.id}-${tier}"
         >
           <div class="complex-head">
 <div>
-              <h3>${escapeHTML(category.name)}</h3>
+              <h3><span class="complex-index">${index+1}</span>${escapeHTML(category.name)}</h3>
 
             </div>
 
@@ -3810,6 +3813,7 @@ html:has(body.no-motion){scroll-behavior:auto}
       <div id="profileGoals" aria-label="Personal goals"${profilePane === 'goals' ? '' : ' hidden'}></div>
       <div id="profileInsights" aria-label="Personal insights"${profilePane === 'insights' ? '' : ' hidden'}></div>
       <div id="profileSkills"${profilePane === 'skills' ? '' : ' hidden'}>
+      <div id="profileStep" class="junior-step" hidden></div>
       ${profileSkillsHTML()}
       </div>
       ${window.SWLRosterManagement?.footer(gymnast)||''}
@@ -3925,11 +3929,26 @@ html:has(body.no-motion){scroll-behavior:auto}
     window.SWLInteractionPolish?.refresh($('athletePanel'));
   }
 
+  function juniorTrainingContext(){
+    return {gymnasts:GYMNASTS,inGroup:inLeaderboardGroup,mark,skills:SKILLS,skillScore,hasLoaded};
+  }
+  function refreshCatalogue(){
+    const tools=window.SWLSquadTools;
+    const source=catalogueReturnView;
+    const group=source==='analytics'?v2Api().analyticsKey():source==='dashboard'?leaderboardGroup:v2Api().directoryKey();
+    const gate=source==='tracker'?tools.forGymnast(GYMNASTS.find(g=>g.id===selectedId),juniorTrainingContext(),group):tools.forSquad(group,juniorTrainingContext());
+    window.SWLSkillsCatalogue?.update?.($('allSkillsRoot'),gate,refreshCatalogue);
+  }
   function applyFilters() {
     if (!selectedId) return;
-    // Profiles always show the complete Floor and Vault collection.
-    $('athletePanel').querySelectorAll('[data-complex],[data-tier],.skill-cell,[data-skill-card]')
-      .forEach(element => { element.hidden = false; });
+    const g=GYMNASTS.find(person=>person.id===selectedId);
+    const tools=window.SWLSquadTools;
+    const gate=tools.forGymnast(g,juniorTrainingContext(),v2Api().directoryKey());
+    tools.mountProgress($('profileStep'),gate,applyFilters);
+    for(const {category,tier} of DISPLAY_COMPLEXES) {
+      const box=$('profileSkills')?.querySelector('[data-complex="'+category.id+'-'+tier+'"]');
+      if(box)box.hidden=!tools.allowed(gate,category.id,tier);
+    }
   }
 
   function backToGymnasts() {
@@ -4075,6 +4094,7 @@ html:has(body.no-motion){scroll-behavior:auto}
     $('gamesButton')?.setAttribute('aria-pressed',String(view === 'games'));
     renderV2();
     if (view === 'dashboard') renderBoards();
+    if (view === 'catalogue') refreshCatalogue();
     if (view === 'tracker') {
       const info=selectedId ? JSON.stringify(GYMNASTS.find(g=>g.id===selectedId)) : '';
       if (!$('athletePoints') || $('athletePanel').dataset.gymnastInfo !== info) renderAthlete();
@@ -4475,6 +4495,11 @@ html:has(body.no-motion){scroll-behavior:auto}
         if (!SKILL_IDS.has(id)) return;
         setProfilePane('skills');
         const cell=$('profileSkills').querySelector('[data-skill-cell="'+CSS.escape(id)+'"]');
+        if (cell?.closest('[data-complex][hidden]')) {
+          const control=$('profileStep')?.querySelector('button');
+          if(control){control.focus();window.SWLCoaching.highlight(control);}
+          return;
+        }
         if (cell) {
           cell.tabIndex=-1;
           cell.focus({preventScroll:true});

@@ -38,11 +38,17 @@
     next.setAttribute('aria-label','Next training complex');
     mini.append(previous,title,next);
     root.append(mini);
+    function numberNode(n) {
+      const badge=el('span',String(n),'complex-index');
+      badge.setAttribute('aria-label','Complex '+n);
+      return badge;
+    }
     function open() {
       const panel = dialog('Choose a training complex');
       const grid = el('div',undefined,'coach-grid');
       for (const option of [...api.options(),{id:'',label:'No complex'}]) {
         const pick = button(option.label,()=>{api.choose(option.id);panel.close();});
+        if(option.number)pick.prepend(numberNode(option.number));
         pick.setAttribute('aria-pressed',String(option.id===api.selected()));
         grid.append(pick);
       }
@@ -87,7 +93,17 @@
     window.addEventListener('scroll',schedule,{passive:true});
     window.addEventListener('resize',schedule);
     if(window.ResizeObserver)new ResizeObserver(schedule).observe(picker);
-    return (label,ready)=>{title.textContent=label;jump.disabled=!ready;schedule();};
+    return (label,ready,number)=>{
+      const signature=label+'|'+number;
+      if(title.dataset.choice!==signature){
+        title.dataset.choice=signature;
+        title.textContent=label;
+        const caption=jump.querySelector('span');
+        caption.textContent='Training complex';
+        if(number){title.prepend(numberNode(number));caption.append(numberNode(number));}
+      }
+      jump.disabled=!ready;schedule();
+    };
   }
   function points(name,floor,vault) {
     const panel=dialog(name+' · points');

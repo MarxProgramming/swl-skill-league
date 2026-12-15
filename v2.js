@@ -1,12 +1,21 @@
 (() => {
   'use strict';
   const DAY=86400000, esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tools=window.SWLSquadTools;
   let directory,analytics,actions,data,directoryGroup='all',directoryComplex='',analyticsGroup='all',analyticsGymnast='all',analyticsAge='all',analyticsComparison='progress',analyticsRankCategory='overall',analyticsRankMetric='points';
   let progressRange=28,analyticsCompareGroup='';
   let analyticsSelectedIds=[],analyticsDirectorySelection='';
   const DIRECTORY_SQUAD_KEY='swl-directory-squad-v5';
   let directoryGroupChosen=false,analyticsDirectoryGroup=null;
   function rememberDirectoryGroup(group) {
+    if(directoryGroup!==group){
+      circuitPinned=null;resetDirectoryOrder();
+      const panel=directory?.querySelector('#squadCircuit');
+      if(panel){
+        panel.dataset.plan='0';
+        panel.querySelectorAll('[data-plan]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan==='0')));
+      }
+    }
     directoryGroup=group;directoryGroupChosen=true;directoryComplex=recallComplex(group);
     try{window.localStorage?.setItem(DIRECTORY_SQUAD_KEY,group);}catch(_){}
   }
@@ -155,7 +164,7 @@
       if(searchBox.hidden){input.value='';input.dispatchEvent(new Event('input'));}else input.focus();
     });
     primary.insertAdjacentHTML('beforeend','<button type="button" class="quiet" id="circuitButton" aria-expanded="false" aria-controls="squadCircuit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h7a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8M6 9v3m12 3v-2"/></svg><span>Circuits</span></button>');
-    directory.querySelector('#directorySecondary').insertAdjacentHTML('beforebegin','<section id="squadCircuit" hidden aria-label="Floor circuit ideas"><header class="circuit-heading"><div><h2>Floor circuits</h2></div><button type="button" id="closeCircuit" class="quiet" aria-label="Close circuits">×</button></header><div class="circuit-plans" role="group" aria-label="Choose circuit">'+['Priorities','Foundations','Perfecting'].map((label,i)=>`<button type="button" data-plan="${i}" aria-controls="circuitStations" aria-pressed="${i===0}">${label}</button>`).join('')+'</div><div id="circuitStations"></div></section>');
+    directory.querySelector('#directorySecondary').insertAdjacentHTML('beforebegin','<section id="squadCircuit" hidden aria-label="Floor circuit ideas"><header class="circuit-heading"><div><h2>Floor circuits</h2></div><button type="button" id="closeCircuit" class="quiet" aria-label="Close circuits">×</button></header><div class="circuit-plans" role="group" aria-label="Choose circuit">'+['Basics','Upgrades'].map((label,i)=>`<button type="button" data-plan="${i}" aria-controls="circuitStations" aria-pressed="${i===0}">${label}</button>`).join('')+'</div><div id="circuitStations"></div></section>');
     const circuit=directory.querySelector('#squadCircuit'),trigger=directory.querySelector('#circuitButton');
     trigger.addEventListener('click',()=>{circuitPinned=null;circuit.hidden=!circuit.hidden;trigger.setAttribute('aria-expanded',String(!circuit.hidden));renderSquadCircuit();});
     circuit.addEventListener('click',e=>{
@@ -163,11 +172,16 @@
       const choice=e.target.closest('[data-plan]');if(!choice)return;
       circuit.dataset.plan=choice.dataset.plan;circuit.querySelectorAll('[data-plan]').forEach(b=>b.setAttribute('aria-pressed',String(b===choice)));renderSquadCircuit();
     });
+    directory.querySelector('.directory-quick-switch').insertAdjacentHTML('afterend','<div id="directoryStep" class="junior-step" hidden></div>');
     directory.refreshPicker = window.SWLCoaching?.mountPicker(directory, {options:complexOptions,selected:()=>directoryComplex,choose:chooseComplex,step:switchComplex});
     window.SWLSearch?.mount({input:directory.querySelector('#directorySearch'),onSelect:id=>actions.openGymnast(id)});
     directory.querySelector('#directoryReorder').addEventListener('click',enterDirectory);
     directory.querySelector('#directorySearch').addEventListener('input',renderDirectory);
-    directory.querySelector('#directoryGroups').addEventListener('change',e=>{rememberDirectoryGroup(e.target.value);renderDirectory();});
+    directory.querySelector('#directoryGroups').addEventListener('change',e=>{
+      rememberDirectoryGroup(e.target.value);
+      directory.querySelector('#directorySearch').value='';
+      renderDirectory();
+    });
     directory.querySelector('#directoryComplexPrevious').addEventListener('click',()=>switchComplex(-1));
     directory.querySelector('#directoryComplexNext').addEventListener('click',()=>switchComplex(1));
     directory.querySelector('#directoryComplexClear').addEventListener('click',()=>{chooseComplex('');directory.querySelector('#directoryComplexNext').focus({preventScroll:true});});
@@ -192,7 +206,7 @@
     analytics.addEventListener('click',e=>{
       const goalOrder=e.target.closest('[data-analytics-goal-order]');if(goalOrder){analyticsGoalOrder=goalOrder.dataset.analyticsGoalOrder;renderAnalytics();return;}
       const goalPlan=e.target.closest('[data-analytics-goal-plan]');if(goalPlan){analyticsGoalPlan=goalPlan.dataset.analyticsGoalPlan;renderAnalytics();return;}
-      if(e.target.closest('[data-clear-comparison]')){analyticsCompareGroup='';renderAnalytics();analytics.querySelector('#analyticsCompareGroup').focus({preventScroll:true});return;}
+      if(e.target.closest('[data-clear-comparison]')){analyticsCompareGroup='';renderAnalytics();analytics.querySelector('#analyticsCompareGroupButton').focus({preventScroll:true});return;}
       if(e.target.closest('[data-priority-more]')){priorityShowMore=!priorityShowMore;if(!priorityShowMore&&![...analytics.querySelectorAll('details[data-priority-detail]')].slice(0,5).some(el=>el.open))priorityPinned=null;renderAnalytics();return;}
       const apparatusButton=e.target.closest('[data-analytics-apparatus]');if(apparatusButton){if(!apparatusButton.disabled)changeApparatus(apparatusButton.dataset.analyticsApparatus);return;}
       if(e.target.closest('[data-analytics-reset]')){analyticsFromDirectory();renderAnalytics();return;}
@@ -217,10 +231,18 @@
     'vault-run-0':'Run','vault-run-1':'Hurdle jump','vault-run-2':'Arm swing',
     'vault-vaults-0':'Handspring','vault-vaults-1':'Half on','vault-vaults-2':'½ on ½ off'
   };
-  function complexOptions() {
+  const directoryGate=()=>tools.forSquad(directoryGroup,data);
+  function trainingLabel(c,tier,label){
+    if(c.id==='vault'||c.id==='handstands')return c.id==='handstands'?'Handstand holds':label;
+    const category=c.id==='rolls'?'Rolls':c.name;
+    return category+' · '+({base:'Basics',upgrade:'Upgrades',pro:'Pro'})[tier];
+  }
+  function complexOptions(gate=directoryGate()) {
     const tierOrder={base:0,upgrade:1,pro:2};
     const order=complex=>complex.category==='handstands'?3:complex.category==='vault'?(complex.tier==='run'?4:5):(tierOrder[complex.tier]??6);
-    return data.categories.flatMap(c=>c.tiers.map(([tier,label])=>({id:c.id+'-'+tier,tier,category:c.id,label:c.name+' · '+label,skills:data.skills.filter(k=>k.category===c.id&&k.tier===tier)}))).filter(c=>c.skills.length===3).sort((a,b)=>order(a)-order(b)).concat([{id:'next-three',label:'Next three skills',skills:[],personal:true}]);
+    return data.categories.flatMap(c=>c.tiers.map(([tier,label])=>({id:c.id+'-'+tier,tier,category:c.id,label:trainingLabel(c,tier,label),skills:data.skills.filter(k=>k.category===c.id&&k.tier===tier)}))).filter(c=>c.skills.length===3).sort((a,b)=>order(a)-order(b))
+      .map((c,i)=>({...c,number:i+1}))
+      .filter(c=>tools.allowed(gate,c.category,c.tier)).concat([{id:'next-three',label:'Next three skills',skills:[],personal:true}]);
   }
   function switchComplex(direction) {
     if(!data?.hasLoaded)return;
@@ -236,6 +258,8 @@
   }
   function quickMarks(g,complex) {
     if(!complex)return '';
+    const gate=tools.forGymnast(g,data,directoryGroup);
+    if(!complex.personal&&!tools.allowed(gate,complex.category,complex.tier))return '';
     if(complex.personal){if(!nextSkillCache.has(g.id))nextSkillCache.set(g.id,skillPriorities([g],{limit:3,scope:'floor'}).map(r=>r.skill));complex={...complex,skills:nextSkillCache.get(g.id)};if(!complex.skills.length)return '<div class="directory-quick">All eligible skills are Perfect</div>';} 
     return `<div class="directory-quick"${window.SWLDirectorySelection?.isActive()?' inert':''} role="group" aria-label="${esc(complex.label)} for ${esc(g.name)}"><span class="directory-quick-label">${esc(complex.label)}</span><div class="directory-quick-grid">${complex.skills.map(k=>{
       const level=data.mark(g.id,k.id),fresh=data.skillFreshness(g.id,k.id),status=['Unticked','Achieved','Perfect'][level],next=['Achieved','Perfect','Unticked'][level];
@@ -303,23 +327,29 @@
     if (!rows.length || !people.length) return [];
     const tie = (a, b) => (b.skill.achievementBonus || 0) - (a.skill.achievementBonus || 0) ||
       b.skill.points - a.skill.points || a.skill.name.localeCompare(b.skill.name, 'en-GB');
-    if (plan === '1') {
-      return rows.filter(r => r.skill.tier === 'base' && r.toAchieve > 0)
-        .sort((a,b) => b.toAchieve - a.toAchieve || tie(a,b));
-    }
-    if (plan === '2') {
-      return rows.filter(r => r.toPerfect > 0)
-        .sort((a,b) => b.toPerfect - a.toPerfect || a.toAchieve - b.toAchieve || tie(a,b));
+    if (plan === '0') {
+      return rows.filter(r => r.skill.tier === 'base' && r.perfect < r.total)
+        .sort((a,b) => b.toAchieve - a.toAchieve || b.toPerfect - a.toPerfect || tie(a,b));
     }
     const steps = circuitSteps(rows);
     const targets = people.map(circuitTargets);
-    const essentials = new Set(window.SWLTrainingFocus?.foundationIds);
-    return rows.filter(row => row.perfect < row.total && steps.get(row.skill.id) !== null)
+    // Upgrades stay separate from basics. Prefer skills whose previous step
+    // is already Perfect for a majority, then use competition gaps as before.
+    const prior = new Map();
+    for (const path of circuitProgressions) {
+      path.slice(1).forEach((id, i) => prior.set(id, path[i]));
+    }
+    const priorRows = new Map(rows.map(r=>[r.skill.id,r]));
+    const ranked = rows.filter(row => row.skill.tier!=='base' && row.perfect < row.total)
       .map(row => {
-        const {id, achievementBonus, tier} = row.skill;
+        const {id, achievementBonus} = row.skill;
         const root = steps.get(id);
         const promoted = root && root !== id;
-        let priorityCount = 0, goalCount = 0, priorityMissing = 0, juniorBasics = 0;
+        const entry = priorRows.get(prior.get(id));
+        const prerequisite = entry ? entry.perfect : row.total;
+        const available = !prior.has(id) || promoted;
+        const ready = available && prerequisite * 2 > row.total;
+        let priorityCount = 0, goalCount = 0, priorityMissing = 0;
         for (const gymnast of targets) {
           const mark = data.mark(gymnast.id, id);
           if (mark === 2) continue;
@@ -328,34 +358,47 @@
           // Carry the training priority into the next step without changing
           // anyone's actual competition requirements or the value of a mark.
           const nextStep = promoted && !gymnast.junior && achievementBonus;
-          if (goal || starred || nextStep || (!gymnast.junior && essentials.has(id))) {
+          if (goal || starred || nextStep) {
             priorityCount++;
             if (goal) goalCount++;
             if (mark === 0) priorityMissing++;
-          } else if (gymnast.junior && tier === 'base') juniorBasics++;
+          }
         }
-        return {...row, priorityCount, goalCount, priorityMissing, juniorBasics, promoted:Boolean(promoted)};
+        return {...row, priorityCount, goalCount, priorityMissing,
+          promoted:Boolean(promoted), ready, prerequisite};
+
       })
-      .sort((a,b) => b.priorityCount - a.priorityCount || b.goalCount - a.goalCount ||
-        b.priorityMissing - a.priorityMissing || b.juniorBasics - a.juniorBasics ||
+      .sort((a,b) => Number(b.ready)-Number(a.ready) ||
+        (!a.ready ? Number(a.skill.tier==='pro')-Number(b.skill.tier==='pro') || b.prerequisite-a.prerequisite : 0) ||
+        b.priorityCount - a.priorityCount || b.goalCount - a.goalCount ||
+        b.priorityMissing - a.priorityMissing ||
         Number(b.promoted && !b.priorityCount) - Number(a.promoted && !a.priorityCount) ||
         a.perfect - b.perfect || b.toAchieve - a.toAchieve || tie(a,b));
+    // At most one step from a skill family per circuit.
+    const families=new Map(circuitProgressions.flatMap(path=>path.map(id=>[id,path[0]])));
+    const used=new Set();
+    return ranked.filter(row=>{
+      const family=families.get(row.skill.id)||row.skill.id;
+      if(used.has(family))return false;
+      used.add(family);return true;
+    });
   }
-  function circuitNote(plan, count) {
-    if (plan === '1') return 'Basic skills only. Ranked by how many gymnasts still need their first tick.';
-    if (plan === '2') return 'Most single ticks first. Each one is a chance to turn Achieved into Perfect.';
-    const threshold = count ? ' (' + (Math.floor(count / 2) + 1) + ' of ' + count + ')' : '';
-    return 'Biggest competition gaps first. Move up when over half have Perfect' + threshold + '.';
+  function circuitNote(plan,count){
+    if(plan==='0')return 'Basics with the most missing ticks come first. Ties favour skills with more single ticks.';
+    const minimum=count?' ('+(Math.floor(count/2)+1)+' of '+count+')':'';
+    return 'Competition upgrades come first when over half'+minimum+' have perfected the previous skill.';
   }
 
   function renderSquadCircuit() {
     const panel=directory.querySelector('#squadCircuit');
     if(panel.hidden||!data)return;
-    const people=data.gymnasts.filter(g=>inGroup(g,directoryGroup)&&!window.SWLDirectoryAttendance?.isHidden(g.id));
     const plan=panel.dataset.plan||'0';
-    const scope=directoryGroup+'|'+plan+'|'+analyticsGoalPlan+'|'+people.map(g=>g.id).sort().join(',');
+    const gate=directoryGate();
+    const people=data.gymnasts.filter(g=>inGroup(g,directoryGroup)&&!window.SWLDirectoryAttendance?.isHidden(g.id)&&
+      (plan==='0'||gate||tools.allowed(tools.forGymnast(g,data,directoryGroup),'rolls','upgrade')));
+    const scope=directoryGroup+'|'+plan+'|'+analyticsGoalPlan+'|'+(gate?.expanded?'all':gate?.stage)+'|'+people.map(g=>g.id).sort().join(',');
     if(circuitPinned?.scope!==scope)circuitPinned=null;
-    const rows=data.hasLoaded?skillPriorities(people,{scope:'floor',limit:Infinity,includeComplete:Boolean(circuitPinned)}):[];
+    const rows=data.hasLoaded?skillPriorities(people,{scope:'floor',limit:Infinity,includeComplete:true,gate}):[];
     let stations=[];
     if(circuitPinned)stations=circuitPinned.ids.map(id=>rows.find(r=>r.skill.id===id)).filter(Boolean);
     else {
@@ -365,14 +408,10 @@
     const note=`<p id="circuitNote" class="circuit-context" aria-live="polite" aria-atomic="true">${circuitNote(plan,data.hasLoaded?people.length:0)}</p>`;
     const html=stations.length?`<div class="circuit-skill-list">${stations.map((r,i)=>{
       const gaps = [];
-      if (plan==='1') gaps.push(r.toAchieve ? `${r.toAchieve} of ${r.total} to achieve` : 'All achieved');
-      else if (plan==='2') gaps.push(r.toPerfect ? `${r.toPerfect} of ${r.total} to perfect` : 'No single ticks left');
-      else {
-        if (r.toAchieve) gaps.push(`${r.toAchieve} to achieve`);
-        if (r.toPerfect) gaps.push(`${r.toPerfect} to perfect`);
-      }
+      if (r.toAchieve) gaps.push(`${r.toAchieve} to achieve`);
+      if (r.toPerfect) gaps.push(`${r.toPerfect} to perfect`);
       return `<details data-analytics-disclosure="circuit-${esc(scope)}-${esc(r.skill.id)}"><summary><span class="circuit-number">${i+1}</span><div><strong>${esc(r.skill.name)} ${data.starTag?.(r.skill)||''}</strong><small>${gaps.join(' · ') || 'All perfect'}</small><span class="studio-mastery" aria-hidden="true"><i style="width:${100 * r.perfect/r.total}%"></i><b style="width:${100 * r.toPerfect/r.total}%"></b></span></div><span class="circuit-view">Gymnasts</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></summary>${circuitMembers(people,r.skill)}</details>`;
-    }).join('')}</div>`:!data.hasLoaded?'<p class="circuit-empty">Loading squad skills…</p>':!people.length?'<p class="circuit-empty">No gymnasts present in this squad.</p>':plan==='1'?'<p class="circuit-empty">Everyone has achieved all the basics. Try Priorities for upgrades.</p>':plan==='2'?'<p class="circuit-empty">No single ticks to perfect in this squad.</p>':'<p class="circuit-empty">Every floor skill is Perfect.</p>';
+    }).join('')}</div>`:!data.hasLoaded?'<p class="circuit-empty">Loading squad skills…</p>':!people.length?'<p class="circuit-empty">No gymnasts present in this squad.</p>':plan==='0'?'<p class="circuit-empty">All basics are Perfect. Try Upgrades.</p>':gate&&!gate.expanded&&gate.stage===0?'<p class="circuit-empty">Reach the squad target above or tap Show all to try upgrades.</p>':'<p class="circuit-empty">All available upgrades are Perfect.</p>';
     commitHTML(directory.querySelector('#circuitStations'),note+html);
   }
   function renderDirectory() {
@@ -381,15 +420,19 @@
     const rename=directory.querySelector('#renameSquadButton');
     if(rename&&rename.parentElement?.classList?.contains('directory-squad-tools'))directory.querySelector('.directory-extra-tools').append(rename);
     const key=focusKey(directory),groups=groupOptions(),skills=data.skills;
-    const complexes=complexOptions();
+    const gate=directoryGate();
+    tools.mountProgress(directory.querySelector('#directoryStep'),gate,()=>{
+      resetDirectoryOrder();circuitPinned=null;renderDirectory();
+    });
+    const complexes=complexOptions(gate);
     if(directoryComplex&&!complexes.some(c=>c.id===directoryComplex))directoryComplex='';
     const complex=complexes.find(c=>c.id===directoryComplex);
-    const scope=directoryGroup+'|'+directoryComplex;if(scope!==orderScope){resetDirectoryOrder();orderScope=scope;}
+    const scope=directoryGroup+'|'+directoryComplex+'|'+(gate?.expanded?'all':gate?.stage);if(scope!==orderScope){resetDirectoryOrder();orderScope=scope;}
     if(data.hasLoaded&&orderRanks.size===0){const count=g=>complex?.personal?skillPriorities([g],{limit:3,scope:'floor'}).reduce((n,r)=>n+data.mark(g.id,r.skill.id),0):complex?complex.skills.reduce((n,k)=>n+data.mark(g.id,k.id),0):0;[...data.gymnasts].sort((a,b)=>count(a)-count(b)||a.name.localeCompare(b.name,'en-GB')).forEach((g,i)=>orderRanks.set(g.id,i));}
     renderSquadCircuit();
     const currentLabel=directory.querySelector('#directoryComplexCurrent');
     if(currentLabel)currentLabel.textContent=complex?.label||'Choose a complex';
-    directory.refreshPicker?.(complex?.label || 'Choose a complex',data.hasLoaded);
+    directory.refreshPicker?.(complex?.label || 'Choose a complex',data.hasLoaded,complex?.number);
     ['Previous','Next'].forEach(part=>{const button=directory.querySelector('#directoryComplex'+part);if(button)button.disabled=!data.hasLoaded||!complexes.length;});
     const clear=directory.querySelector('#directoryComplexClear');if(clear){clear.hidden=!complex;clear.disabled=!data.hasLoaded;}
     directory.querySelector('#directoryComplexHint').textContent=complex?(data.canEdit===false?'Scoring is locked. You can view the three marks below each name.':'✓ Achieved · ✓✓ Perfect. HS = handstand · CW = cartwheel.'): 'One complex at a time. Your choice appears below every gymnast.';
@@ -397,7 +440,7 @@
     const squadOptions=[['all','All squads'],['floor','All floor & vault'],['afternoon','All Saturday afternoon floor & vault'],['senior','All senior squads'],['junior','All junior squads'],...groups.map(g=>[g,g==='coaches'?'Coaches':data.shortGroupLabel(g)]),['overall','Overall · all squads + coaches']];
     if(!squadOptions.some(([id])=>id===directoryGroup))squadOptions.push([directoryGroup,groupName(directoryGroup)]);
     commitHTML(squadSelect,squadOptions.map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join(''));
-    squadSelect.value=directoryGroup;squadSelect.disabled=!data.hasLoaded;
+    squadSelect.value=directoryGroup;squadSelect.disabled=!data.hasLoaded;tools.bindSquads(squadSelect);
     const visibleName=groupName(directoryGroup)||squadSelect.selectedOptions[0]?.textContent||'Choose squad';
     const title=directory.querySelector('#studioSquad');
     if(title.textContent!==visibleName)title.textContent=visibleName;
@@ -423,7 +466,8 @@
   function aggregate(people,at=Date.now()) {
     const counts={unticked:0,achieved:0,perfect:0,points:0,due:0,gains:0,onFire:0,hot:0,weeklyPoints:0};
     const horizon=[0,0,0,0],momentum=Array(7).fill(0);
-    const skills=scopedSkills(),categories=scopedCategories().map(c=>({...c,total:0,achieved:0,perfect:0}));
+    const gate=tools.forSquad(analyticsGroup,data);
+    const skills=scopedSkills().filter(k=>tools.allowed(gate,k.category,k.tier)),categories=scopedCategories().filter(c=>skills.some(k=>k.category===c.id)).map(c=>({...c,total:0,achieved:0,perfect:0}));
     const duePeople=[];
     people.forEach(g=>{
       counts.points+=data.summary(g.id,scoreCategory()).points;let due=0;
@@ -545,9 +589,14 @@
       ${rows.length?`<div class="a31-standing-list" role="list">${rows.slice(0,10).map(standingRow).join('')}</div>${rows.length>10?`<details class="analytics-more-rows" data-analytics-disclosure="standings-more"><summary><span>Show all ${rows.length} gymnasts</span><span>Show fewer</span></summary><div class="a31-standing-list" role="list">${rows.slice(10).map((row,i)=>standingRow(row,i+10)).join('')}</div></details>`:''}`:'<p class="v2-empty small">No gymnasts match this view. Choose another squad with the Analysing menu.</p>'}
       <p class="chart-note">${weekly?'Includes saved gains and reductions across Floor skills only, ending on the saved history date. Vault points are not included. Each bar shows the size of the net change; reductions are rose-coloured. Missing history is shown as —; partial windows are labelled. ':'Uses the same scores as the league, including completion bonuses. '}Matching scores are ordered alphabetically. Select a name to explore their analytics, or ↗ to open their skills.</p></section>`;
   }
-  function skillPriorities(people,{includeComplete=false,limit=10,scope=apparatus()}={}) {
+  function skillPriorities(people,{includeComplete=false,limit=10,scope=apparatus(),gate}={}) {
     if(!people.length)return [];
-    return scopedSkills(scope).filter(skill=>skill.category==='vault'||(['rolls','acro','leaps'].includes(skill.category)&&['base','upgrade','pro'].includes(skill.tier))).map(skill=>{
+    if(gate===undefined){
+      const context=data.view==='analytics'?analyticsGroup:directoryGroup;
+      gate=people.length===1?tools.forGymnast(people[0],data,context):tools.forSquad(context,data);
+      if(!gate&&people.every(g=>inGroup(g,'junior')))gate=tools.forSquad('junior',data);
+    }
+    return scopedSkills(scope).filter(s=>tools.allowed(gate,s.category,s.tier)).filter(skill=>skill.category==='vault'||(['rolls','acro','leaps'].includes(skill.category)&&['base','upgrade','pro'].includes(skill.tier))).map(skill=>{
       const complex=data.skills.filter(k=>k.category===skill.category&&k.tier===skill.tier);
       let achieved=0,perfect=0,nextPoints=0,minNextPoints=Infinity,availablePoints=0,bonusCount=0;
       people.forEach(g=>{
@@ -568,7 +617,8 @@
   }
   function renderPriorities(people,scope) {
     const previousScope=priorityScope;
-    priorityScope=JSON.stringify([apparatus(),analyticsGroup,analyticsAge,analyticsGymnast,people.map(g=>g.id).sort()]);
+    const gate=tools.forSquad(analyticsGroup,data);
+    priorityScope=JSON.stringify([apparatus(),analyticsGroup,analyticsAge,analyticsGymnast,gate?.stage,gate?.expanded,people.map(g=>g.id).sort()]);
     if(previousScope!==priorityScope)priorityShowMore=false;
     if(priorityPinned?.scope!==priorityScope)priorityPinned=null;
     const allRows=priorityPinned?skillPriorities(people,{includeComplete:true,limit:Infinity}):null;
@@ -635,7 +685,7 @@
     const squadOptions=analyticsSquadOptions(groups);
     if(selectedIds.length||analyticsGroup==='selection')squadOptions.unshift({id:'selection',name:'Selected gymnasts ('+(analyticsGroup==='selection'?analyticsSelectedIds.length:selectedIds.length)+')'});
     commitHTML(squadSelect,squadOptions.map(option=>`<option value="${esc(option.id)}">${esc(option.name)}</option>`).join(''));
-    squadSelect.value=analyticsGroup;squadSelect.disabled=!data.hasLoaded;
+    squadSelect.value=analyticsGroup;squadSelect.disabled=!data.hasLoaded;tools.bindSquads(squadSelect);
     const personSelect=analytics.querySelector('#analyticsGymnast');
     const pHTML='<option value="all">All gymnasts in this view</option>'+candidates.slice().sort((a,b)=>a.name.localeCompare(b.name,'en-GB')).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}${isCoach(g)?' · Coach':''}</option>`).join('');
     commitHTML(personSelect,pHTML);personSelect.value=analyticsGymnast;personSelect.disabled=!data.hasLoaded;
@@ -660,7 +710,7 @@
     if(!panelOptions.some(option=>option.id===analyticsCompareGroup))analyticsCompareGroup='';
     const compareSelect=analytics.querySelector('#analyticsCompareGroup');
     commitHTML(compareSelect,'<option value="">No comparison</option>'+panelOptions.map(option=>`<option value="${esc(option.id)}">${esc(option.name)}</option>`).join(''));
-    compareSelect.value=analyticsCompareGroup;compareSelect.disabled=false;
+    compareSelect.value=analyticsCompareGroup;compareSelect.disabled=false;tools.bindSquads(compareSelect);
     const primaryLabel=scope+(analyticsAge==='all'?'':' · '+ageScope);
     commitHTML(analytics.querySelector('#analyticsComparisonSummary'),analyticsCompareGroup?window.SWLAnalyticsCompare?.renderOverview(comparisonConfig(people,primaryLabel))||'':'');
     const progressChart=()=>progressPerson&&!analyticsCompareGroup?window.SWLGymnastProgress?.render({person:progressPerson,progress:data.state.weeklyProgress,currentPoints:data.confirmedPoints?.(progressPerson.id,progressCategory)??data.summary(progressPerson.id,progressCategory).points,days:progressRange,apparatus:apparatus()})||'':window.SWLGymnastProgress?.renderGroup?.({people,label:primaryLabel,comparisonPeople:analyticsCompareGroup?comparisonPeople():null,comparisonLabel:analyticsCompareGroup?groupName(analyticsCompareGroup)+(analyticsAge==='all'?'':' · '+ageScope):'',comparisonId:analyticsCompareGroup,hideComparisonControl:true,progress:data.state.weeklyProgress,days:progressRange,apparatus:apparatus()})||'';
@@ -702,9 +752,11 @@
     // Opening any profile must not replace the coach’s working directory squad.
   }
   function renderPersonalInsights(host,gymnastId) {
-    return window.SWLProfileInsights?.render(host,{gymnastId,data,priorities:skillPriorities});
+    const gate=tools.forGymnast(data.gymnasts.find(g=>g.id===gymnastId),data,directoryGroup);
+    const scoped=gate?{...data,skills:data.skills.filter(k=>tools.allowed(gate,k.category,k.tier))}:data;
+    return window.SWLProfileInsights?.render(host,{gymnastId,data:scoped,priorities:skillPriorities});
   }
   const capturePersonalInsights=host=>window.SWLProfileInsights?.capture(host);
   const restorePersonalInsights=(host,state)=>window.SWLProfileInsights?.restore(host,state);
-  window.SWLV2=Object.freeze({mount,render,enterDirectory,selectGymnast,resetAnalytics,analyticsFromDirectory,syncAnalyticsDirectory,showGymnastInDirectory,setDirectoryGroup,renderPersonalInsights,capturePersonalInsights,restorePersonalInsights,renderProfileInsights:renderPersonalInsights,captureProfileInsights:capturePersonalInsights,restoreProfileInsights:restorePersonalInsights});
+  window.SWLV2=Object.freeze({directoryKey:()=>directoryGroup,analyticsKey:()=>analyticsGroup,mount,render,enterDirectory,selectGymnast,resetAnalytics,analyticsFromDirectory,syncAnalyticsDirectory,showGymnastInDirectory,setDirectoryGroup,renderPersonalInsights,capturePersonalInsights,restorePersonalInsights,renderProfileInsights:renderPersonalInsights,captureProfileInsights:capturePersonalInsights,restoreProfileInsights:restorePersonalInsights});
 })();
