@@ -155,7 +155,7 @@
       if(searchBox.hidden){input.value='';input.dispatchEvent(new Event('input'));}else input.focus();
     });
     primary.insertAdjacentHTML('beforeend','<button type="button" class="quiet" id="circuitButton" aria-expanded="false" aria-controls="squadCircuit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h7a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8M6 9v3m12 3v-2"/></svg><span>Circuits</span></button>');
-    directory.querySelector('#directorySecondary').insertAdjacentHTML('beforebegin','<section id="squadCircuit" hidden aria-label="Floor circuit ideas"><header class="circuit-heading"><div><h2>Floor circuits</h2></div><button type="button" id="closeCircuit" class="quiet" aria-label="Close circuits">×</button></header><div class="circuit-plans" role="group" aria-label="Choose circuit">'+['Priorities','Foundations','Perfecting'].map((label,i)=>`<button type="button" data-plan="${i}" aria-pressed="${i===0}">${label}</button>`).join('')+'</div><div id="circuitStations"></div></section>');
+    directory.querySelector('#directorySecondary').insertAdjacentHTML('beforebegin','<section id="squadCircuit" hidden aria-label="Floor circuit ideas"><header class="circuit-heading"><div><h2>Floor circuits</h2></div><button type="button" id="closeCircuit" class="quiet" aria-label="Close circuits">×</button></header><div class="circuit-plans" role="group" aria-label="Choose circuit">'+['Priorities','Foundations','Perfecting'].map((label,i)=>`<button type="button" data-plan="${i}" aria-controls="circuitStations" aria-pressed="${i===0}">${label}</button>`).join('')+'</div><div id="circuitStations"></div></section>');
     const circuit=directory.querySelector('#squadCircuit'),trigger=directory.querySelector('#circuitButton');
     trigger.addEventListener('click',()=>{circuitPinned=null;circuit.hidden=!circuit.hidden;trigger.setAttribute('aria-expanded',String(!circuit.hidden));renderSquadCircuit();});
     circuit.addEventListener('click',e=>{
@@ -261,8 +261,7 @@
       else item.items?.forEach(includeSkill);
     }
     for (const requirement of floor?.requirements || []) {
-      // Higher spins can satisfy Level 8, but only the minimum is a training
-      // priority unless the gymnast is already working on a harder option.
+      // Track the minimum spin for this pathway. Group progress can promote it.
       if (requirement.id === 'spin') includeSkill(requirement.items[0]);
       else requirement.items.forEach(includeSkill);
       if (requirement.ready) continue;
@@ -273,39 +272,80 @@
     return {id:gymnast.id, needed, programme:floor ? programme : null, junior:model?.group === 'junior'};
   }
 
+  // Follow related skills, not adjacent boxes. A turn jump is not a spin,
+  // and an independent competition skill such as round-off flick stays eligible.
+  const circuitProgressions = [
+    ['acro-base-full-spin', 'acro-upgrade-1', 'acro-pro-1'],
+    ['leaps-base-0', 'leaps-base-2'],
+    ['leaps-base-cat', 'leaps-base-1'],
+    ['leaps-base-scissor', 'leaps-upgrade-w-hop'],
+    ['rolls-base-full-turn', 'rolls-upgrade-1'],
+    ['rolls-base-0', 'rolls-upgrade-dive', 'rolls-pro-0'],
+    ['rolls-base-2', 'rolls-upgrade-2', 'rolls-pro-hold3'],
+    ['acro-base-one-hand', 'acro-upgrade-2'],
+    ['acro-base-0', 'acro-upgrade-0']
+  ];
+  function circuitSteps(rows) {
+    const byId = new Map(rows.map(row => [row.skill.id, row]));
+    const steps = new Map();
+    for (const path of circuitProgressions) {
+      // Rows can omit fully mastered skills. From the easiest to the hardest,
+      // stop at the first skill without a strict majority of Perfect marks.
+      const remaining = path.map(id => byId.get(id)).filter(r => r && r.perfect < r.total);
+      const focus = remaining.find(r => r.perfect * 2 <= r.total) || remaining.at(-1);
+      for (const row of remaining) {
+        steps.set(row.skill.id, row === focus ? path[0] : null);
+      }
+    }
+    return steps;
+  }
   function circuitPriorities(rows, people, plan) {
-    if (!rows.length) return [];
-    // A single tick and an empty box each represent one gymnast still to master
-    // the skill. The Perfecting circuit only works with existing single ticks.
-    const perfecting = plan === '2';
+    if (!rows.length || !people.length) return [];
+    const tie = (a, b) => (b.skill.achievementBonus || 0) - (a.skill.achievementBonus || 0) ||
+      b.skill.points - a.skill.points || a.skill.name.localeCompare(b.skill.name, 'en-GB');
+    if (plan === '1') {
+      return rows.filter(r => r.skill.tier === 'base' && r.toAchieve > 0)
+        .sort((a,b) => b.toAchieve - a.toAchieve || tie(a,b));
+    }
+    if (plan === '2') {
+      return rows.filter(r => r.toPerfect > 0)
+        .sort((a,b) => b.toPerfect - a.toPerfect || a.toAchieve - b.toAchieve || tie(a,b));
+    }
+    const steps = circuitSteps(rows);
     const targets = people.map(circuitTargets);
     const essentials = new Set(window.SWLTrainingFocus?.foundationIds);
-    return rows.filter(row => plan !== '1' || row.skill.tier === 'base')
+    return rows.filter(row => row.perfect < row.total && steps.get(row.skill.id) !== null)
       .map(row => {
         const {id, achievementBonus, tier} = row.skill;
-        const missing = perfecting ? 0 : row.toAchieve;
-        const needCount = missing + row.toPerfect;
+        const root = steps.get(id);
+        const promoted = root && root !== id;
         let priorityCount = 0, goalCount = 0, priorityMissing = 0, juniorBasics = 0;
-        // One vote per gymnast and skill, even when it fulfils multiple CRs.
         for (const gymnast of targets) {
           const mark = data.mark(gymnast.id, id);
-          if (mark === 2 || (perfecting && mark !== 1)) continue;
+          if (mark === 2) continue;
           const goal = gymnast.needed.has(id);
           const starred = achievementBonus && (!gymnast.programme || gymnast.programme.has(id));
-          if (goal || starred || (!gymnast.junior && essentials.has(id))) {
+          // Carry the training priority into the next step without changing
+          // anyone's actual competition requirements or the value of a mark.
+          const nextStep = promoted && !gymnast.junior && achievementBonus;
+          if (goal || starred || nextStep || (!gymnast.junior && essentials.has(id))) {
             priorityCount++;
             if (goal) goalCount++;
             if (mark === 0) priorityMissing++;
           } else if (gymnast.junior && tier === 'base') juniorBasics++;
         }
-        return {...row, priorityCount, goalCount, priorityMissing, juniorBasics, needCount, missing};
+        return {...row, priorityCount, goalCount, priorityMissing, juniorBasics, promoted:Boolean(promoted)};
       })
-      .filter(row => row.needCount > 0)
-      .sort((a, b) => b.priorityCount - a.priorityCount || b.goalCount - a.goalCount ||
+      .sort((a,b) => b.priorityCount - a.priorityCount || b.goalCount - a.goalCount ||
         b.priorityMissing - a.priorityMissing || b.juniorBasics - a.juniorBasics ||
-        b.needCount - a.needCount || b.missing - a.missing ||
-        (b.skill.achievementBonus || 0) - (a.skill.achievementBonus || 0) ||
-        b.skill.points - a.skill.points || a.skill.name.localeCompare(b.skill.name, 'en-GB'));
+        Number(b.promoted && !b.priorityCount) - Number(a.promoted && !a.priorityCount) ||
+        a.perfect - b.perfect || b.toAchieve - a.toAchieve || tie(a,b));
+  }
+  function circuitNote(plan, count) {
+    if (plan === '1') return 'Basic skills only. Ranked by how many gymnasts still need their first tick.';
+    if (plan === '2') return 'Most single ticks first. Each one is a chance to turn Achieved into Perfect.';
+    const threshold = count ? ' (' + (Math.floor(count / 2) + 1) + ' of ' + count + ')' : '';
+    return 'Biggest competition gaps first. Move up when over half have Perfect' + threshold + '.';
   }
 
   function renderSquadCircuit() {
@@ -322,13 +362,18 @@
       stations=circuitPriorities(rows,people,plan).slice(0,3);
       if(stations.length)circuitPinned={scope,ids:stations.map(r=>r.skill.id)};
     }
-    const html=stations.length?`<p class="circuit-context">${people.length} ${countNoun(directoryGroup,people.length)} · ${plan==='2'?'Skills with a single tick':plan==='1'?'Base skills to work on':'Shared gaps in priority skills'}</p><div class="circuit-skill-list">${stations.map((r,i)=>{
+    const note=`<p id="circuitNote" class="circuit-context" aria-live="polite" aria-atomic="true">${circuitNote(plan,data.hasLoaded?people.length:0)}</p>`;
+    const html=stations.length?`<div class="circuit-skill-list">${stations.map((r,i)=>{
       const gaps = [];
-      if (r.toAchieve) gaps.push(`${r.toAchieve} to achieve`);
-      if (r.toPerfect) gaps.push(`${r.toPerfect} to perfect`);
+      if (plan==='1') gaps.push(r.toAchieve ? `${r.toAchieve} of ${r.total} to achieve` : 'All achieved');
+      else if (plan==='2') gaps.push(r.toPerfect ? `${r.toPerfect} of ${r.total} to perfect` : 'No single ticks left');
+      else {
+        if (r.toAchieve) gaps.push(`${r.toAchieve} to achieve`);
+        if (r.toPerfect) gaps.push(`${r.toPerfect} to perfect`);
+      }
       return `<details data-analytics-disclosure="circuit-${esc(scope)}-${esc(r.skill.id)}"><summary><span class="circuit-number">${i+1}</span><div><strong>${esc(r.skill.name)} ${data.starTag?.(r.skill)||''}</strong><small>${gaps.join(' · ') || 'All perfect'}</small><span class="studio-mastery" aria-hidden="true"><i style="width:${100 * r.perfect/r.total}%"></i><b style="width:${100 * r.toPerfect/r.total}%"></b></span></div><span class="circuit-view">Gymnasts</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></summary>${circuitMembers(people,r.skill)}</details>`;
-    }).join('')}</div>`:!data.hasLoaded?'<p class="circuit-empty">Loading squad skills…</p>':!people.length?'<p class="circuit-empty">No gymnasts present in this squad.</p>':plan==='2'?'<p class="circuit-empty">No achieved skills waiting for Perfect. Try Foundations.</p>':'<p class="circuit-empty">Everything in this plan is Perfect. Choose another plan.</p>';
-    commitHTML(directory.querySelector('#circuitStations'),html);
+    }).join('')}</div>`:!data.hasLoaded?'<p class="circuit-empty">Loading squad skills…</p>':!people.length?'<p class="circuit-empty">No gymnasts present in this squad.</p>':plan==='1'?'<p class="circuit-empty">Everyone has achieved all the basics. Try Priorities for upgrades.</p>':plan==='2'?'<p class="circuit-empty">No single ticks to perfect in this squad.</p>':'<p class="circuit-empty">Every floor skill is Perfect.</p>';
+    commitHTML(directory.querySelector('#circuitStations'),note+html);
   }
   function renderDirectory() {
     if(!data)return;
