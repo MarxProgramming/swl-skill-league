@@ -1,0 +1,743 @@
+/* Game lobby. The artwork, team size, rating and play action share one compact card. */
+#gamesRoot {
+  --game-muted: var(--studio-muted, #b5aec9);
+  --game-line: var(--studio-line, #373348);
+  --game-inset: var(--studio-inset, #11111c);
+  --game-violet: var(--studio-accent, #c6a8ff);
+  --game-panel: var(--studio-panel, #191725);
+}
+#games .games-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 clamp(20px, 2.3vw, 32px);
+}
+#games .games-heading h1 {
+  color: #f7f4ff;
+  font-size: clamp(34px, 4.2vw, 50px);
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: 1.13;
+}
+#games .games-rating-bar {margin:0;gap:10px}
+#games .games-sort {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  background: var(--game-inset);
+  border-color: var(--game-line);
+  border-radius: 15px;
+}
+#games .games-sort-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 15px;
+  color: var(--game-muted);
+  font-size: 13px;
+  letter-spacing: -.02em;
+  font-weight: 700;
+  border-radius: 11px;
+}
+#games .games-sort-button[aria-pressed=true] {
+  background: #362950;
+  box-shadow: inset 0 0 0 1px #be9af54d;
+  color: #e5d3ff;
+}
+#games .game-inline-icon {display:inline-flex;flex:none;width:17px;height:17px}
+#games .game-inline-icon svg {display:block;width:100%;height:100%}
+#games .games-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(14px, 1.45vw, 20px);
+}
+#games .game-card--shuffle {--game-color:#ceb1ff;--game-deep:#9561f0}
+#games .game-card--wheel {--game-color:#e4caff;--game-deep:#a957e0}
+#games .game-card--team {--game-color:#ffda92;--game-deep:#e98638}
+#games .game-card--stickit {--game-color:#a1eeff;--game-deep:#488ddb}
+#games .game-card--draft {--game-color:#b4c2ff;--game-deep:#7276de}
+#games .game-card--letters {--game-color:#ffb7db;--game-deep:#c260dc}
+#games .game-card--handstand {--game-color:#98f4d6;--game-deep:#43b5bb}
+#games .game-card--addon {--game-color:#e1bdff;--game-deep:#b56fee}
+#games .game-card {
+  --game-gutter: clamp(18px,2vw,26px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: 14px;
+  row-gap: 0;
+  padding: var(--game-gutter) var(--game-gutter) 16px;
+  border: 1px solid var(--game-line);
+  border-radius: 21px;
+  background:
+    radial-gradient(ellipse at 92% 10%,color-mix(in srgb,var(--game-deep) 18%,transparent),transparent 56%),
+    linear-gradient(145deg,#1f1d2e,var(--game-panel) 78%);
+  box-shadow: 0 8px 24px -16px #04020e9c;
+  transform: none;
+  isolation: isolate;
+  min-width: 0;
+}
+#games .game-card.is-hottest {
+  border-color: #d79965a6;
+  box-shadow: 0 0 24px -7px #ff884d2c;
+  animation: none;
+}
+#games .game-card.is-hottest::after {
+  inset: 0;
+  background: radial-gradient(ellipse at 0% 0%,#fc823a21,transparent 54%);
+  animation: none;
+}
+#games .game-card-top {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  min-height: 20px;
+}
+#games .game-card-tag,
+#games .game-hottest-badge,
+#games .games-live-hot {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--game-color);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: .015em;
+  font-weight: 750;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+#games :is(.game-hottest-badge,.games-live-hot) {color:#ffc082}
+#games .game-hottest-badge .game-inline-icon {width:15px;height:15px}
+#games .game-card h2 {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: clamp(22px,2.2vw,30px);
+  letter-spacing: -.045em;
+  line-height: 1.17;
+  color: #f9f7ff;
+  margin: 8px 0 9px;
+  overflow-wrap: anywhere;
+}
+#games .game-card-desc {
+  grid-column: 1;
+  grid-row: 3;
+  font-size: clamp(13px,1.1vw,14px);
+  line-height: 1.55;
+  color: #c3bbd4;
+  margin: 0;
+  max-width: 42ch;
+  text-wrap: pretty;
+}
+/* The static rings echo the contour theme without animating during a touch scroll. */
+#games .game-card-art {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / 4;
+  place-self: center;
+  display: grid;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  min-width: 0;
+  max-width: 158px;
+  color: var(--game-color);
+  pointer-events: none;
+}
+#games .game-card-art::before {
+  inset: -40%;
+  width: auto;
+  height: auto;
+  opacity: 1;
+  background:
+    radial-gradient(closest-side,color-mix(in srgb,var(--game-deep) 34%,transparent),transparent 76%),
+    repeating-radial-gradient(ellipse at center,transparent 0 9px,color-mix(in srgb,var(--game-color) 12%,transparent) 9.5px 10.1px,transparent 11px 15px);
+  mask-image: radial-gradient(ellipse at center,black 15%,#000c 38%,transparent 72%);
+  filter: none;
+  transform: rotate(-27deg) scaleY(.85);
+  z-index: -1;
+}
+#games .game-card-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: none;
+}
+#games .game-art-face {fill:var(--game-enamel);stroke:var(--game-color);stroke-width:2.5px}
+#games .game-art-depth {fill:var(--game-deep);stroke:var(--game-deep);stroke-width:2.5px}
+#games .game-card-footer {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 13px;
+  border-top: 1px solid #ccc0f222;
+}
+#games .game-card-stats {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+}
+#games .game-card-rating-group {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#games .game-card-rate {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+  color: #ffdf9d;
+}
+#games :is(.game-card-votes,.game-card-plays) {
+  color: var(--game-muted);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+#games .game-card-plays {
+  padding-left: 18px;
+  border-left: 1px solid #ccc0f237;
+}
+#games .game-card-play {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  justify-content: center;
+  gap: 11px;
+  padding: 10px 18px;
+  width: auto;
+  max-width: none;
+  min-height: 44px;
+  border-radius: 12px;
+  margin: 0;
+  background: var(--game-color);
+  border: 1px solid #ffffff30;
+  color: #171120;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  box-shadow: 0 4px 16px -8px color-mix(in srgb,var(--game-color) 37%, transparent);
+}
+#games .game-card-play .game-inline-icon {width:18px;height:18px}
+#games .games-note {color:var(--game-muted);font-size:12px;margin:18px 0 0;line-height:1.5}
+#games .games-shell button:focus-visible {outline-color:var(--game-violet)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  body:not(.no-motion) #games .game-card:hover {transform:translateY(-2px);border-color:color-mix(in srgb,var(--game-color) 43%,var(--game-line))}
+  body:not(.no-motion) #games .game-card:hover .game-card-art svg {transform:rotate(-4deg) scale(1.05)}
+  body:not(.no-motion) #games .game-card-play .game-inline-icon {transition:transform .24s ease}
+  body:not(.no-motion) #games .game-card-play:hover .game-inline-icon {transform:translateX(2px)}
+}
+@media(min-width:701px) and (max-width:999px), (max-width:499px) {
+  #games .game-card {--game-gutter:17px;column-gap:8px;grid-template-columns:minmax(0,1fr) 28%}
+  #games .game-card-desc {grid-column:1 / -1;margin-top:5px}
+  #games .game-card h2 {margin:6px 0;color:#f6f2ff;font-size:22px}
+  #games .game-card-art {grid-row:1 / 3;max-width:85px}
+  #games .game-card-footer {margin-top:15px;padding-top:12px;gap:8px}
+  #games .game-card-play {padding-inline:15px;gap:7px}
+  #games .game-card-stats {gap:2px 10px}
+  #games .game-card-plays {padding-left:10px}
+  #games :is(.game-card-votes,.game-card-plays) {font-size:11px}
+}
+@media(max-width:700px) {
+  #games .games-grid {grid-template-columns:1fr;gap:14px}
+  #games .games-heading {gap:12px;margin-bottom:16px}
+  #games .games-sort {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  #games .games-sort-button {font-size:12px;padding-inline:8px}
+  #games .games-rating-bar {flex:1 1 100%;margin:0}
+}
+@media(max-width:370px), (min-width:701px) and (max-width:770px) {
+  #games .game-card {--game-gutter:15px}
+  #games .game-card-rate {font-size:12px}
+  #games .game-card-rating-group {gap:5px}
+  #games .game-card-play {padding-inline:12px;gap:5px;font-size:13px}
+  #games .game-card-footer {gap:6px}
+  #games :is(.game-card-votes,.game-card-plays) {font-size:10px}
+}
+
+/* The arena keeps its own fixed-height toolbar during a timed turn. */
+#games .games-toolbar {column-gap:10px}
+#games .games-toolbar :is(.games-back,.coach-handoff,.games-live-rating,.games-pending-ratings) {
+  border-radius: 12px;
+  background: #201e2d;
+  border: 1px solid var(--game-line);
+  color: #e6dff7;
+}
+#games .games-toolbar .games-live-rating {color:#ffe1a5}
+#games .games-live-plays {font-size:12px;color:var(--game-muted)}
+#games .games-session-label {display:none}
+#games .games-toolbar .coach-handoff {margin-right:auto}
+#games .games-toolbar .coach-handoff[hidden] ~ .games-live-plays {margin-left:auto}
+body:not(.swl-handstand-playing):not(.swl-shuffle-playing) #games .games-toolbar button {
+  min-height:44px;
+  padding-inline:14px;
+}
+@media(min-width:721px) {
+  #games .games-toolbar button {font-size:12px}
+}
+@media(max-width:720px) {
+  #games .games-toolbar {column-gap:7px}
+  #games .games-toolbar :is(.games-back,.games-live-rating) {font-size:11px}
+  #games .games-toolbar .games-live-hot {display:none}
+  #games .games-toolbar .games-live-plays {font-size:11px}
+  body:not(.swl-handstand-playing):not(.swl-shuffle-playing) #games .games-toolbar button {padding-inline:10px}
+}
+@media(max-width:450px) {
+  #games .games-toolbar .coach-handoff:not([hidden]) ~ .games-live-plays {display:none}
+}
+@media(max-width:364px) {
+  #games .games-toolbar {column-gap:4px}
+  #games .games-toolbar :is(.games-back,.games-live-rating,.coach-handoff-short) {font-size:10px}
+  #games .games-toolbar button {padding-inline:6px!important}
+}
+
+/* Shared pre-game setup. The accent follows the game from its card. */
+#games .game-stage {
+  --setup-pad: clamp(18px,2.8vw,34px);
+  --setup-count-width: 148px;
+  --setup-choice: color-mix(in srgb,var(--game-deep) 15%,var(--game-panel));
+}
+#games :is(.swl-skill-setup-grid,.swl-team-setup-grid,.swl-addon-setup-grid,.swlt-setup) {
+  grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);
+  gap:clamp(16px,1.7vw,24px);
+  align-items:start;
+}
+#games :is(.swl-skill-setup,.swl-team-setup,.swl-addon-setup,.swlt-setup .swlt-panel,.swl-skill-rules,.swl-team-rules,.swl-addon-guide,.swlt-rules,.swlw-result) {
+  min-width:0;
+  padding:var(--setup-pad);
+  border:1px solid var(--game-line);
+  border-radius:21px;
+  background:linear-gradient(145deg,#201e2f,var(--game-panel) 68%);
+  box-shadow:0 10px 28px -19px #070510ba;
+}
+#games :is(.swl-skill-rules,.swl-team-rules,.swl-addon-guide,.swlt-rules) {
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:flex-start;
+  gap:14px;
+  background:
+    radial-gradient(ellipse at top left,color-mix(in srgb,var(--game-deep) 13%,transparent),transparent 62%),
+    var(--game-panel);
+}
+#games :is(.swl-skill-rule-icon,.swl-team-rule-icon,.swl-addon-icon,.swlt-rule-mark) {
+  display:inline-grid;
+  place-items:center;
+  min-width:56px;
+  height:56px;
+  margin:0;
+  padding:0 14px;
+  border:1px solid color-mix(in srgb,var(--game-color) 30%,transparent);
+  border-radius:17px;
+  background:var(--setup-choice);
+  color:var(--game-color);
+  font-size:29px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:-.04em;
+}
+#games :is(.swl-skill-rules,.swl-team-rules,.swl-addon-guide,.swlt-rules) :is(ol,p) {
+  color:#d5cde5;
+  font-size:14px;
+  line-height:1.65;
+  margin:0;
+}
+#games :is(.swl-skill-rules,.swl-team-rules,.swl-addon-guide,.swlt-rules) ol {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+  padding-left:22px;
+}
+#games :is(.swl-skill-rules,.swlt-rules) li {padding-left:6px;margin:0}
+#games :is(.swl-skill-rules,.swlt-rules) li::marker {color:var(--game-color);font-weight:800}
+#games :is(.swl-skill-rules,.swl-team-rules,.swl-addon-guide,.swlt-rules) :is(.swl-skill-session-note,.swl-addon-session-note,.swl-team-muted,.swlt-muted) {
+  font-size:12px;
+  color:var(--game-muted);
+  border-top:1px solid var(--game-line);
+  padding-top:14px;
+  margin-top:2px;
+}
+#games :is(.swl-skill-setup-grid,.swl-team-setup-grid,.swl-addon-setup-grid,.swlt-setup) h3 {
+  margin:0;
+  font-size:clamp(22px,2.3vw,28px);
+  line-height:1.2;
+  color:#faf7ff;
+  letter-spacing:-.04em;
+}
+#games :is(.swl-skill-setup,.swl-team-setup,.swl-addon-setup,.swlt-setup .swlt-panel) h3 {margin:8px 0}
+#games :is(.swl-skill-heading,.swl-skill-setup,.swl-team-heading,.swl-team-setup,.swl-addon-heading,.swl-addon-setup,.swlt-setup) :is(.swl-skill-kicker,.swl-team-kicker,.swl-addon-kicker,.swlt-kicker) {
+  color:var(--game-color);
+  font-size:10px;
+  letter-spacing:.105em;
+  line-height:1.5;
+}
+#games :is(.swl-skill-setup,.swl-team-setup,.swl-addon-setup,.swlt-setup .swlt-panel) :is(.swl-skill-muted,.swl-team-muted,.swl-addon-muted,.swlt-muted) {
+  color:var(--game-muted);
+  font-size:14px;
+  line-height:1.55;
+  margin:0;
+}
+#games .swl-game-team-picker {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--setup-count-width);
+  align-items:center;
+  gap:12px;
+  margin:20px 0;
+  color:#ddd5ee;
+  font-size:13px;
+  line-height:1.45;
+}
+#games .swl-game-team-picker select {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  height:48px;
+  margin:0;
+  padding:0 12px;
+  color:#fbf9ff;
+  border:1px solid #524965;
+  background-color:var(--game-inset);
+  border-radius:12px;
+  font-weight:700;
+}
+#games .swl-shuffle-difficulty {margin:20px 0}
+#games :is(.swl-shuffle-difficulty-button,.swlt-formats .swlt-button,.swlt-setup .swlt-options .swlt-button) {
+  border:1px solid #433d55;
+  background:var(--game-inset);
+  border-radius:12px;
+  color:#e6def4;
+}
+#games :is(.swl-shuffle-difficulty-button,.swlt-formats .swlt-button,.swlt-setup .swlt-options .swlt-button)[aria-pressed=true] {
+  background:var(--setup-choice);
+  border-color:var(--game-color);
+  color:var(--game-color);
+  box-shadow:0 3px 16px -9px color-mix(in srgb,var(--game-deep) 48%,transparent);
+}
+#games .swl-shuffle-difficulty-button b {color:inherit}
+#games .swl-shuffle-difficulty-button span {color:#c7bed9}
+#games .swl-shuffle-difficulty-button small {color:var(--game-color);font-size:11px}
+#games .swlt-setup .swlt-options {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#games .swlt-setup .swlt-options .swlt-button {font-size:13px;line-height:1.4;padding:10px 12px}
+#games :is(.swl-contest-team-fields,.swlt-team-inputs,.swl-addon-fields,.swl-team-names) {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:15px;
+}
+#games :is(.swl-skill-team-fields,.swl-team-name,.swlt-team-input,.swl-addon-field-row) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--setup-count-width);
+  gap:7px 14px;
+  align-items:end;
+  min-width:0;
+  padding:0;
+  border:none;
+}
+#games .swl-team-name>.swl-team-size-label {grid-column:2;grid-row:1;margin:0}
+#games :is(.swl-skill-name,.swl-skill-size,.swl-team-name,.swlt-team-input label,.swl-addon-name,.swl-addon-size,.swl-team-size-label) {
+  min-width:0;
+  font-size:12px;
+  line-height:1.4;
+  font-weight:700;
+}
+#games .swlt-team-input label:first-child {color:var(--timing-color)}
+#games :is(.swl-skill-size,.swl-addon-size,.swl-team-size-label,.swlt-team-input label+label) {color:var(--game-muted)}
+#games :is(.swl-skill-name,.swl-team-name,.swl-addon-name,.swlt-team-input) input[type=text],
+#games :is(.swl-skill-stepper,.swl-addon-stepper,.swl-game-stepper) {
+  box-sizing:border-box;
+  height:50px;
+  min-height:50px;
+  width:100%;
+  min-width:0;
+  margin:0;
+  border:1px solid #423d53;
+  background:var(--game-inset);
+  border-radius:12px;
+  font-size:16px;
+}
+#games :is(.swl-skill-stepper,.swl-addon-stepper,.swl-game-stepper) {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) 44px;
+  overflow:hidden;
+  gap:0;
+  max-width:230px;
+}
+#games :is(.swl-skill-stepper,.swl-addon-stepper,.swl-game-stepper)>button {
+  display:grid;
+  place-items:center;
+  padding:0!important;
+  min-width:0;
+  width:100%;
+  height:100%;
+  border:0;
+  border-radius:0;
+  color:var(--game-violet);
+  background:#242032;
+  font-size:24px;
+  line-height:1;
+}
+#games :is(.swl-skill-stepper,.swl-addon-stepper,.swl-game-stepper)>input {
+  background:transparent;
+  color:#fff;
+  border:0;
+  border-radius:0;
+  height:48px;
+  padding:0 1px!important;
+  font-variant-numeric:tabular-nums;
+}
+#games :is(.swl-skill-stepper,.swl-addon-stepper,.swl-game-stepper)>:focus-visible {outline-offset:-3px}
+#games :is(.swl-skill-setup>.swl-skill-primary,.swl-team-setup>.swl-team-primary,.swl-addon-setup>.swl-addon-primary,.swlt-setup .swlt-primary) {
+  width:100%;
+  margin:20px 0 0;
+  padding:14px 12px;
+  min-height:52px;
+  color:#171320;
+  border:1px solid #ffffff36;
+  border-radius:13px;
+  background:var(--game-color);
+  box-shadow:0 8px 25px -14px color-mix(in srgb,var(--game-deep) 50%,transparent);
+}
+@media(max-width:800px) {
+  #games :is(.swl-skill-setup-grid,.swl-team-setup-grid,.swl-addon-setup-grid,.swlt-setup) {grid-template-columns:1fr}
+}
+@media(max-width:500px) {
+  #games .game-stage {--setup-pad:17px;--setup-count-width:136px}
+  #games .swl-game-team-picker {margin:16px 0}
+  #games .swl-shuffle-difficulty-button {padding:12px 8px;gap:5px}
+  #games .swl-shuffle-difficulty-button span {font-size:11px;overflow-wrap:anywhere}
+  #games :is(.swl-team-name,.swlt-team-input,.swl-skill-team-fields,.swl-addon-field-row) {column-gap:10px}
+}
+@media(max-width:360px) {
+  #games .game-stage {--setup-pad:14px;--setup-count-width:126px}
+  #games .swl-shuffle-difficulty-button {padding:10px 5px}
+  #games .swl-shuffle-difficulty-button :is(span,small) {font-size:10px}
+  #games :is(.swl-skill-size,.swl-addon-size,.swl-team-size-label,.swlt-team-input label) {font-size:11px}
+}
+
+/* Individual and group timers share the same setup controls. */
+#games .swlt-team-input>label {grid-template-columns:minmax(0,1fr)}
+#games .swlt-error:empty {display:none}
+#games .swlt-setup h4 {margin-top:18px}
+#games .swlt-tag {
+  border-color:#9df6d93b;
+  color:#a7fadd;
+  background:#8becd014;
+  border-radius:12px;
+}
+#games :is(.swlt-tag,.swlt-rule-mark,.swl-team-rule-icon) {font-variant-numeric:tabular-nums}
+#games .swlt-rule-mark {font-family:var(--font-score);letter-spacing:.015em}
+
+/* A light touch in live play keeps the existing measured tape and timer layouts intact. */
+#games :is(.swl-skill-stage,.swl-addon-stage,.swl-team-stage,.swlt-stage) {
+  border-color:var(--game-line);
+  background:
+    radial-gradient(ellipse at center top,color-mix(in srgb,var(--game-deep) 9%,transparent),transparent 65%),
+    var(--game-panel);
+  box-shadow:0 12px 32px -24px #06040fb0;
+  border-radius:20px;
+}
+#games :is(.swl-team-score,.swl-skill-score,.swlt-score,.swl-addon-score) {background-color:#1c1929}
+#games :is(.swl-skill-stage .swl-skill-primary,.swl-addon-stage .swl-addon-primary,.swl-team-stage .swl-team-primary,.swlt-stage .swlt-primary) {
+  color:#181522;
+  background:var(--game-color);
+  border-color:#ffffff4d;
+  box-shadow:0 5px 20px -12px var(--game-deep);
+}
+#games .swl-skill-face:has(.swl-skill-placeholder) {
+  isolation:isolate;
+  position:relative;
+  border-color:transparent;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--game-deep) 16%,transparent),transparent 68%);
+}
+#games .swl-skill-face:has(.swl-skill-placeholder)::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:repeating-radial-gradient(ellipse at center,transparent 0 21px,color-mix(in srgb,var(--game-color) 8%,transparent) 21.5px 22px,transparent 22.5px 30px);
+  mask-image:radial-gradient(ellipse at center,transparent 28%,#000 62%,transparent 78%);
+}
+#games .swl-skill-placeholder {color:var(--game-color)}
+#games .swl-skill-face .swl-skill-muted {color:#c5bbd9}
+#games .swl-skill-face .swl-skill-reel-card.is-selected {border-color:var(--game-color)}
+#games .swl-skill-extras button {color:#d8ccea}
+#games .swl-skill-controls .swl-skill-go {border-radius:12px}
+
+/* Keep special wheel segments distinct from exercises in both modes. */
+#games .swlw-modes {background:var(--game-inset);border-color:var(--game-line)}
+#games .swlw-mode[aria-pressed=true] {background:#382a51;color:#e9d6ff;border-color:#c29aff5e}
+#games .swlw-mode[data-mode=crazy][aria-pressed=true] {background:#23403e;color:#b1ffe7;border-color:#9dffe255}
+#games .swlw-pointer {filter:drop-shadow(0 3px 2px #100826b3) drop-shadow(0 0 8px #ceacf56b)}
+#games .swlw-pointer::before {background:linear-gradient(135deg,#fff,#d5afff 50%,#9666d6)}
+#games .swlw-pointer::after {background:#fff;border-color:#49306795}
+#games .swlw-game:not(.is-crazy) .swlw-hub {
+  border-color:#211b30;
+  background:linear-gradient(140deg,#fff,#d6b7ff 45%,#a072e9);
+}
+#games .swlw-hub-caption {color:#211735}
+#games .swlw-game:not(.is-crazy) .swlw-stage::before {background:radial-gradient(closest-side,#9e6aed54 40%,transparent)}
+#games .swlw-game:not(.is-crazy) .swlw-segment[data-kind=exercise]>:is(path,circle) {fill:#342950}
+#games .swlw-game:not(.is-crazy) .swlw-segment[data-kind=exercise]:nth-child(even)>:is(path,circle) {fill:#594384}
+#games .swlw-segment[data-kind=coach-next]>:is(path,circle) {fill:#95efd6}
+#games .swlw-segment.is-selected>:is(path,circle) {stroke:#ffedb9}
+#games .swlw-result::before {display:none}
+#games .swlw-result-title {letter-spacing:-.04em}
+#games .swlw-result-detail {color:#cec5df}
+#games .swlw-result.has-result {background:linear-gradient(135deg,#233937,#191c28);border-color:#9ff8e06b}
+#games .swlw-result.has-result .swlw-result-label {color:#a7ffe8}
+#games .swlw-game:not(.is-crazy) .swlw-spin {
+  color:#211633;
+  background:linear-gradient(125deg,#dcc5ff,#c39aff);
+  border-color:#ffffff4d;
+  box-shadow:0 8px 26px -17px #cc9cff96;
+}
+#games .swlw-options>summary {font-size:12px;color:#ccc0e1;min-height:40px}
+@media(max-width:500px) {
+  #games .swlw-layout {gap:12px}
+  #games .swlw-result {padding:14px 17px}
+  #games .swlw-result-title {font-size:25px;margin:6px 0 7px}
+  #games .swlw-result-detail {line-height:1.5}
+  #games .swlw-game .swlw-spin {min-height:54px;margin-top:11px;padding:12px 18px}
+}
+
+/* Ratings can open outside the games section as a native modal. */
+dialog.game-rating-dialog {
+  color:#faf7ff;
+  border:1px solid #4a4261;
+  border-radius:22px;
+  background:linear-gradient(145deg,#252037,#191725 66%);
+  box-shadow:0 24px 84px #0604138a;
+}
+.game-rating-dialog .rating-close {
+  display:grid;
+  place-items:center;
+  padding:0;
+  line-height:1;
+  border-radius:12px;
+  border:1px solid #423a53;
+  color:#e1d8f3;
+  background:#ffffff06;
+}
+.game-rating-dialog :is(.rating-kicker,.rating-choice) {color:#d7bcff}
+.game-rating-dialog :is(.rating-average,.rating-vote) {border-radius:12px;background:#151321;border-color:#413a53}
+.game-rating-dialog .rating-vote strong {font-family:var(--font-score);font-weight:700}
+.game-rating-dialog .rating-average strong,.game-rating-dialog .rating-star {color:#ffdb93}
+.game-rating-dialog :is(.rating-average>span,.rating-average small,.rating-play-note,.rating-scale,.rating-intro) {color:#bdb5cf}
+.game-rating-dialog .rating-vote[data-selected=true],.game-rating-dialog .rating-vote:hover:not(:disabled) {
+  border-color:#c7a2ff;
+  background:#382b50;
+  box-shadow:inset 0 0 0 1px #d4b6ff1a;
+}
+.game-rating-dialog .rating-vote[data-selected=true] .rating-star {color:#ffe2aa}
+.game-rating-dialog :is(button,input):focus-visible {outline-color:#ceb0ff}
+
+/* Keep score and timer targets readable with five teams on a small phone. */
+#games .swl-timing-game[data-phase=running] .swlt-controls .swlt-primary {
+  color:#311624;
+  background:#ffa1a9;
+  box-shadow:0 6px 20px -14px #fa6d86;
+}
+#games .swlt-review .swlt-draft strong {color:var(--game-color)}
+#games .swl-skill-reel-pointer {
+  background:linear-gradient(var(--game-color),transparent 20% 80%,var(--game-color));
+  box-shadow:none;
+}
+#games .swl-skill-reel-pointer::before {border-top-color:var(--game-color);filter:none}
+#games .swl-skill-reel-pointer::after {border-bottom-color:var(--game-color)}
+#games .swl-contest-team .swl-contest-picker select {min-width:0;min-height:44px;height:44px}
+@media(max-width:600px) {
+  #games .swl-contest-team .swl-contest-win {
+    min-width:0;
+    padding:4px 1px;
+    font-size:clamp(12px,3.5vw,15px);
+    line-height:1.2;
+  }
+}
+@media(max-width:600px) and (max-height:640px) {
+  #games .swl-timing-game[data-fit=compact] .swlt-clock {min-height:58px}
+  #games .swl-timing-game[data-fit=compact] .swlt-clock-digits {font-size:45px;margin:1px 0}
+  #games .swl-timing-game[data-fit=compact] .swlt-controls .swlt-primary {min-height:72px;font-size:24px}
+  #games .swl-timing-game[data-fit=compact][data-format=group] .swlt-group-cue {display:none}
+  #games .swl-timing-game[data-fit=compact][data-format=group] .swlt-clock {min-height:45px}
+  #games .swl-timing-game[data-fit=compact][data-format=group] .swlt-clock-digits {font-size:38px}
+  #games .swl-timing-game[data-fit=compact] .swlt-review>.swlt-kicker {display:none}
+  #games .swl-timing-game[data-fit=compact] .swlt-group-reminder {font-size:11px;line-height:1.3}
+}
+@media(hover:none) {
+  .game-rating-dialog .rating-vote:not([data-selected=true]):hover:not(:disabled) {
+    background:#151321;
+    border-color:#413a53;
+    box-shadow:none;
+    transform:none;
+  }
+}
+#games .swl-contest-picker {position:relative;display:grid;min-width:0;min-height:44px;container-type:inline-size}
+#games .swl-contest-picked {display:none}
+@container (max-width:135px) {
+  #games .swl-contest-picked {
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-content:center;
+    justify-items:center;
+    gap:5px;
+    border:1px solid #4d465c;
+    border-radius:9px;
+    color:#f6f2fa;
+    background:#242131;
+    pointer-events:none;
+    font-size:12px;
+    line-height:1.1;
+    font-weight:700;
+  }
+  #games .swl-contest-picked::after {
+    content:"";
+    width:6px;
+    height:6px;
+    border-right:2px solid var(--squad-color);
+    border-bottom:2px solid var(--squad-color);
+    transform:translateY(-2px) rotate(45deg);
+  }
+}
+@media(max-width:600px) and (max-height:690px) {
+  /* Finish a spin with the full skill name when the short reel would crop long names. */
+  #games .swl-contest-game .swl-skill-reel-frame[data-settled=true] {display:none}
+  #games .swl-contest-game .swl-skill-reel-frame[data-settled=true]+.swl-skill-reel-result {
+    display:block;
+    position:static!important;
+    width:auto!important;
+    height:auto!important;
+    max-height:none;
+    clip-path:none!important;
+    margin:0!important;
+    overflow:visible!important;
+    font-size:clamp(17px,5vw,24px)!important;
+    line-height:1.15;
+    white-space:normal!important;
+    text-wrap:balance;
+    color:var(--game-color);
+  }
+}

@@ -3,9 +3,9 @@
   'use strict';
   const files = [
     ['games-wheel.js','20261019v3'],['games-team.js','coach-flow-1'],
-    ['games-skill.js','20261022-contest'],['games-contest.js','coach-flow-1'],
+    ['games-skill.js','20261022-contest'],['games-contest.js','studio-20261215'],
     ['games-draft.js','coach-flow-1'],['games-timing.js','coach-flow-1'],
-    ['games-addon.js','coach-flow-1'],['games-ratings.js','20261022-contest'],['games.js','coach-flow-1']
+    ['games-addon.js','coach-flow-1'],['games-ratings.js','20261022-contest'],['games.js','studio-20261215']
   ];
   const loaded = new Map();
   let pending = null;

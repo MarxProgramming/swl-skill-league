@@ -72,6 +72,8 @@
     if(!host||!group)return;
     let banner=host.querySelector(':scope > .squad-banner');
     if(!banner){banner=document.createElement('section');banner.className='squad-banner';banner.setAttribute('aria-label','Selected squad');banner.innerHTML='<div class="squad-banner-copy"><p>Squad training</p><h2></h2></div>';host.prepend(banner);host.classList.add('squad-themed');}
+    const caption=host.id==='dashboard'?'Leaderboards':host.id==='analyticsRoot'?'Analytics':'Gymnasts';
+    const labelNode=banner.querySelector('p');if(labelNode.textContent!==caption)labelNode.textContent=caption;
     const heading=banner.querySelector('h2');if(heading.textContent!==label)heading.textContent=label;
     hosts.add(host);paint(host,dialog?.open?draft:saved);
   }

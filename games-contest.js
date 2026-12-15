@@ -135,7 +135,28 @@
       teams.forEach((t,i)=>{const card=node('div','swl-contest-team');card.style.setProperty('--squad-color',t.color);card.dataset.sitting=String(!participates(i));const name=node('b','swl-contest-team-name',t.name);name.setAttribute('title',t.name);card.append(name);
         if(!participates(i))card.append(node('span','swl-contest-person','Round complete'));
         else if(fixedOrder)card.append(node('span','swl-contest-person',`Gymnast ${turn+1} / ${t.size}`));
-        else{const pick=node('select'),gen=renderGeneration;pick.dataset.nominee=String(i);pick.setAttribute('aria-label',`${t.name}: nominate a gymnast`);const placeholder=node('option','','Pick gymnast');placeholder.value='';pick.append(placeholder);for(let n=0;n<t.size;n++){const option=node('option','',`Gymnast ${n+1}${t.used.includes(n)?' · used':''}`);option.value=String(n);option.disabled=t.used.includes(n);option.selected=nominees[i]===n;pick.append(option);}pick.value=nominees[i]===null?'':String(nominees[i]);pick.addEventListener('change',()=>{if(gen===renderGeneration&&pick.value!=='')nominate(i,Number(pick.value));});card.append(pick);}
+        else {
+          const field=node('div','swl-contest-picker'),pick=node('select'),gen=renderGeneration;
+          pick.dataset.nominee=String(i);
+          pick.setAttribute('aria-label',`${t.name}: nominate a gymnast`);
+          const placeholder=node('option','','Pick gymnast');
+          placeholder.value='';
+          pick.append(placeholder);
+          for(let n=0;n<t.size;n++){
+            const option=node('option','',`Gymnast ${n+1}${t.used.includes(n)?' · used':''}`);
+            option.value=String(n);
+            option.disabled=t.used.includes(n);
+            option.selected=nominees[i]===n;
+            pick.append(option);
+          }
+          pick.value=nominees[i]===null?'':String(nominees[i]);
+          pick.addEventListener('change',()=>{if(gen===renderGeneration&&pick.value!=='')nominate(i,Number(pick.value));});
+          // The native picker keeps its full labels, even when five teams share a small screen.
+          const compact=node('span','swl-contest-picked',nominees[i]===null?'Pick':'#'+(nominees[i]+1));
+          compact.setAttribute('aria-hidden','true');
+          field.append(pick,compact);
+          card.append(field);
+        }
         const win=button('+1 point',`point-${i}`,'swl-contest-win',!participates(i)||!canAward());win.setAttribute('aria-label',`${t.name} wins 1 point`);card.append(win);awards.append(card);
       });stage.append(awards);const help=node('p','swl-contest-award-help',canAward()?(stick?'Coach: tap the team with the best stick.':'Coach: tap the winning team.'):'Choose a gymnast for each team to unlock the points.');stage.append(help);
       const extras=node('div','swl-skill-extras');extras.append(button('Tie / no point','no-point','swl-skill-text-button',!canAward()),button(letter?'Different letter':'Different skill','redraw'));if(letter)extras.append(button(hints?'Hide hints':'Hints','hint'));stage.append(extras);

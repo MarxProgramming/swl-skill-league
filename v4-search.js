@@ -2,7 +2,7 @@
   'use strict';
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const normalise=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('en-GB').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-  let input,panel,list,status,onSelect,data,group='all',matches=[],active=-1,open=false,dismissed=false,lastHTML='',selectingPointer=false;
+  let input,panel,list,status,onSelect,data,group='all',matches=[],active=-1,open=false,dismissed=false,lastHTML='',pointerPress=null;
   const isCoach=g=>data?.isCoachParticipant?.(g)??(String(g.coach||'').toLowerCase()==='coaches');
   const inGroup=g=>data?.inGroup?.(g,group)??(group==='overall'||(group==='all'?!isCoach(g):g.coach===group));
   const squadLabel=g=>data?.gymnastSquadLabel?.(g)||data?.groupLabel?.(g.coach)||g.coach||'';
@@ -19,7 +19,7 @@
     }).sort((a,b)=>a.rank-b.rank||Number(b.local)-Number(a.local)||a.g.name.localeCompare(b.g.name,'en-GB')||a.g.id.localeCompare(b.g.id)).map(row=>row.g);
   }
   function close() {
-    open=false;active=-1;selectingPointer=false;if(!input)return;
+    open=false;active=-1;pointerPress=null;if(!input)return;
     panel.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');
   }
   function activate(index,scroll=false) {
@@ -69,17 +69,30 @@
       }else if(event.key==='Enter'&&open&&matches.length){event.preventDefault();choose(active<0?0:active);}
       else if(event.key==='Tab'){close();dismissed=true;}
     });
-    // Keep the panel alive through Safari's null-relatedTarget touch blur, without
-    // cancelling pointerdown (which would interfere with swiping the result list).
-    list.addEventListener('pointerdown',()=>{selectingPointer=true;});
+    // Suggestions occupy space. Hiding them on pointerdown or blur can move a
+    // button out from under a finger before the browser decides what was tapped.
+    const outside=target=>target!==input&&!panel.contains(target);
+    const dismiss=()=>{close();dismissed=true;};
+    list.addEventListener('pointerdown',event=>{pointerPress=event;});
     list.addEventListener('mousedown',event=>{if(event.button===0&&event.target.closest('[data-search-index]'))event.preventDefault();});
     list.addEventListener('click',event=>{const button=event.target.closest('[data-search-index]');if(button&&list.contains(button))choose(Number(button.dataset.searchIndex));});
-    input.addEventListener('blur',event=>{if(!selectingPointer&&!panel.contains(event.relatedTarget)){close();dismissed=true;}});
-    panel.addEventListener('focusout',event=>{if(!selectingPointer&&event.relatedTarget!==input&&!panel.contains(event.relatedTarget)){close();dismissed=true;}});
-    document.addEventListener('pointerdown',event=>{if(event.target!==input&&!panel.contains(event.target)){close();dismissed=true;}});
-    document.addEventListener('pointerup',()=>{if(selectingPointer)setTimeout(()=>{selectingPointer=false;},0);});
-    document.addEventListener('pointercancel',()=>{selectingPointer=false;});
-    document.addEventListener('focusin',event=>{if(!selectingPointer&&event.target!==input&&!panel.contains(event.target)){close();dismissed=true;}});
+    input.addEventListener('blur',event=>{if(!pointerPress&&outside(event.relatedTarget))dismiss();});
+    panel.addEventListener('focusout',event=>{if(!pointerPress&&outside(event.relatedTarget))dismiss();});
+    document.addEventListener('focusin',event=>{if(open&&!pointerPress&&outside(event.target))dismiss();});
+    document.addEventListener('pointerdown',event=>{
+      if(open&&outside(event.target))pointerPress=event;
+    },true);
+    document.addEventListener('click',event=>{
+      pointerPress=null;
+      if(open&&outside(event.target))dismiss();
+    },true);
+    document.addEventListener('pointercancel',()=>{pointerPress=null;},true);
+    document.addEventListener('pointerup',event=>{
+      // A drag can end without a click. Allow for Safari's delayed touch click
+      // and avoid clearing a newer press when two taps happen close together.
+      const press=pointerPress;
+      if(press)setTimeout(()=>{if(pointerPress===press)pointerPress=null;},event.pointerType==='touch'?400:0);
+    },true);
   }
   function render(next,options={}) {
     data=next;group=options.group||'all';

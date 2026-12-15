@@ -60,13 +60,14 @@
       const rootBounds = root.getBoundingClientRect();
       const active = rootBounds.height > 0 && rootBounds.bottom >= headerBottom + 60;
       const reduced = reducedMotion.matches || document.body.classList.contains('no-motion');
-      // Follow the original picker for its last few pixels, then settle under the header.
-      const progress = active ? (reduced ? Number(bounds.bottom <= headerBottom) :
-        Math.min(1,Math.max(0,(headerBottom + 42 - bounds.bottom) / 50))) : 0;
+      // Dock at the leading edge. A short roster may stop scrolling before
+      // the trailing edge can ever clear the header, especially on tablets.
+      const progress = active ? (reduced ? Number(bounds.top <= headerBottom) :
+        Math.min(1,Math.max(0,(headerBottom + 16 - bounds.top) / 26))) : 0;
       const originalFocused = picker.contains(document.activeElement);
       const stickyFocused = mini.contains(document.activeElement);
       mini.hidden = progress === 0;
-      mini.inert = progress < 0.65;
+      mini.inert = progress < 0.5;
       if (!progress) {
         picker.style.removeProperty('opacity');
         if(stickyFocused && active)jump.focus({preventScroll:true});
@@ -77,7 +78,7 @@
       const center = bounds.left + bounds.width / 2;
       mini.style.left = center + (window.innerWidth / 2 - center) * eased + 'px';
       mini.style.width = bounds.width + (compact - bounds.width) * eased + 'px';
-      mini.style.top = headerBottom - 10 * (1 - eased) + 'px';
+      mini.style.top = headerBottom + Math.max(0,bounds.top - headerBottom) * (1 - eased) + 'px';
       mini.style.opacity = eased;
       picker.style.opacity = 1 - eased;
       if(eased >= 0.99 && originalFocused)title.focus({preventScroll:true});

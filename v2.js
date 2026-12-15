@@ -135,7 +135,7 @@
   }
   function mount(config) {
     if(directory)return;actions=config;directory=config.directory;analytics=config.analytics;
-    directory.innerHTML=`<h1 class="sr">Gymnasts</h1><div class="directory-tools"><div class="directory-primary-tools"><label class="directory-search" for="directorySearch"><span aria-hidden="true">⌕</span><input id="directorySearch" type="search" aria-label="Search gymnasts" placeholder="Search any gymnast…" autocomplete="off"></label><div class="directory-squad-tools"><label for="directoryGroups">Choose squad</label><select id="directoryGroups"><option value="all">All squads</option></select></div></div><div class="directory-quick-switch" role="group" aria-label="Quick complex switching"><button type="button" id="directoryComplexPrevious" aria-label="Previous complex" title="Previous complex" disabled>‹</button><button type="button" id="complexJump" class="directory-quick-switch-choice" aria-haspopup="dialog"><span>Training complex · Floor &amp; Vault</span><strong id="directoryComplexCurrent" aria-live="polite">Choose a complex</strong></button><button type="button" id="directoryComplexNext" aria-label="Next complex" title="Next complex" disabled>›</button></div><div class="directory-complex-footer"><p id="directoryComplexHint">One complex at a time. Your choice appears below every gymnast.</p><button type="button" class="quiet" id="directoryComplexClear" hidden>Clear complex</button></div><details class="directory-filter-panel" id="directoryFilters"><summary><span class="directory-filter-copy"><strong>More options</strong></span><span class="directory-filter-chevron" aria-hidden="true">⌄</span></summary><div class="directory-filter-content"><div class="directory-extra-tools"><button type="button" class="quiet directory-change-programme" data-view="home">Change programme</button></div></div></details></div><button type="button" id="directoryReorder" class="quiet">↻ Reorder</button><div id="directorySelectionToolbar"></div><div id="directoryResults"></div><div id="directoryAttendanceStatus"></div>`;
+    directory.innerHTML=`<h1 class="sr">Gymnasts</h1><div class="directory-tools"><div class="directory-primary-tools"><label class="directory-search" for="directorySearch"><span aria-hidden="true">⌕</span><input id="directorySearch" type="search" aria-label="Search gymnasts" placeholder="Search any gymnast…" autocomplete="off"></label><div class="directory-squad-tools"><label for="directoryGroups">Choose squad</label><span id="studioSquad" aria-hidden="true"></span><select id="directoryGroups"><option value="all">All squads</option></select></div></div><div class="directory-quick-switch" role="group" aria-label="Quick complex switching"><button type="button" id="directoryComplexPrevious" aria-label="Previous complex" title="Previous complex" disabled>‹</button><button type="button" id="complexJump" class="directory-quick-switch-choice" aria-haspopup="dialog"><span>Training complex</span><strong id="directoryComplexCurrent" aria-live="polite">Choose a complex</strong></button><button type="button" id="directoryComplexNext" aria-label="Next complex" title="Next complex" disabled>›</button></div><div class="directory-complex-footer"><p id="directoryComplexHint">One complex at a time. Your choice appears below every gymnast.</p><button type="button" class="quiet" id="directoryComplexClear" hidden>Clear complex</button></div><details class="directory-filter-panel" id="directoryFilters"><summary><span class="directory-filter-copy"><strong>More options</strong></span><span class="directory-filter-chevron" aria-hidden="true">⌄</span></summary><div class="directory-filter-content"><div class="directory-extra-tools"><button type="button" class="quiet directory-change-programme" data-view="home">Change programme</button></div></div></details></div><button type="button" id="directoryReorder" class="quiet">↻ Reorder</button><div id="directorySelectionToolbar"></div><div id="directoryResults"></div><div id="directoryAttendanceStatus"></div>`;
     const options=directory.querySelector('.directory-filter-content');
     for(const selector of ['.directory-complex-footer','#directoryReorder','#directorySelectionToolbar'])options.append(directory.querySelector(selector));
     directory.querySelector('#directoryFilters').insertAdjacentHTML('beforebegin','<div class="directory-secondary-tools" id="directorySecondary"></div>');
@@ -250,40 +250,62 @@
       return `<li id="circuit-person-${esc(skill.id)}-${esc(g.id)}"><strong>${esc(g.name)}</strong><div class="v4-mark-controls" role="group" aria-label="${esc(skill.name)} for ${esc(g.name)}">${status.map((label,value)=>`<button type="button" id="circuit-mark-${esc(g.id)}-${esc(skill.id)}-${value}" class="v4-mark-button mark-${value}" data-priority-mark="${value}" data-priority-skill="${esc(skill.id)}" data-priority-gymnast="${esc(g.id)}" aria-label="${esc(g.name)} · ${esc(skill.name)}: ${label}" aria-pressed="${level===value}"${data.canEdit===false?' disabled':''}>${symbols[value]}</button>`).join('')}</div></li>`;
     }).join('')}</ul></div>`;
   }
-  function circuitPriorities(rows, people, plan) {
-    const needs = new Map();
+  function circuitTargets(gymnast) {
     const goals = window.SWLProfileGoals;
-    if (goals?.nextGoalSkills) {
-      for (const gymnast of people) {
-        const model = goals.build({gymnast, plan:analyticsGoalPlan, mark:data.mark, goalMarks:data.state.goalMarks});
-        const floor = model.sections.find(section => section.id === 'floor');
-        const neededSkills = new Map();
-        for (const requirement of floor?.requirements || []) {
-          if (requirement.ready) continue;
-          for (const item of goals.nextGoalSkills(requirement)) {
-            if (item.kind === 'skill') neededSkills.set(item.id,item.value);
-          }
-        }
-        for (const [id,value] of neededSkills) {
-          if (!needs.has(id)) needs.set(id,[0,0]);
-          needs.get(id)[value]++;
-        }
+    const model = goals?.build?.({gymnast, plan:analyticsGoalPlan, mark:data.mark, goalMarks:data.state.goalMarks});
+    const floor = model?.sections.find(section => section.id === 'floor');
+    const needed = new Set();
+    const programme = new Set();
+    function includeSkill(item) {
+      if (item.kind === 'skill') programme.add(item.id);
+      else item.items?.forEach(includeSkill);
+    }
+    for (const requirement of floor?.requirements || []) {
+      // Higher spins can satisfy Level 8, but only the minimum is a training
+      // priority unless the gymnast is already working on a harder option.
+      if (requirement.id === 'spin') includeSkill(requirement.items[0]);
+      else requirement.items.forEach(includeSkill);
+      if (requirement.ready) continue;
+      for (const item of goals.nextGoalSkills(requirement)) {
+        if (item.kind === 'skill') needed.add(item.id);
       }
     }
+    return {id:gymnast.id, needed, programme:floor ? programme : null, junior:model?.group === 'junior'};
+  }
 
-    return rows.filter(row => plan === '1' ? row.skill.tier === 'base' : plan === '2' ? row.toPerfect > 0 : true)
+  function circuitPriorities(rows, people, plan) {
+    if (!rows.length) return [];
+    // A single tick and an empty box each represent one gymnast still to master
+    // the skill. The Perfecting circuit only works with existing single ticks.
+    const perfecting = plan === '2';
+    const targets = people.map(circuitTargets);
+    const essentials = new Set(window.SWLTrainingFocus?.foundationIds);
+    return rows.filter(row => plan !== '1' || row.skill.tier === 'base')
       .map(row => {
-        const [missing, polishing] = needs.get(row.skill.id) || [0,0];
-        const bonus = row.skill.achievementBonus || 0;
-        const goalCount = plan === '2' ? polishing : missing || polishing;
-        let priority = 0;
-        if (plan !== '2' && missing) priority = 4;
-        else if (goalCount) priority = 3;
-        else if (bonus && (plan === '2' || row.toAchieve)) priority = 2;
-        else if (bonus) priority = 1;
-        return {...row, priority, goalCount, bonus};
-      }).sort((a,b) => b.priority-a.priority || b.goalCount-a.goalCount || b.bonus-a.bonus ||
-        (plan === '2' ? b.toPerfect-a.toPerfect : 0) || b.availablePoints-a.availablePoints);
+        const {id, achievementBonus, tier} = row.skill;
+        const missing = perfecting ? 0 : row.toAchieve;
+        const needCount = missing + row.toPerfect;
+        let priorityCount = 0, goalCount = 0, priorityMissing = 0, juniorBasics = 0;
+        // One vote per gymnast and skill, even when it fulfils multiple CRs.
+        for (const gymnast of targets) {
+          const mark = data.mark(gymnast.id, id);
+          if (mark === 2 || (perfecting && mark !== 1)) continue;
+          const goal = gymnast.needed.has(id);
+          const starred = achievementBonus && (!gymnast.programme || gymnast.programme.has(id));
+          if (goal || starred || (!gymnast.junior && essentials.has(id))) {
+            priorityCount++;
+            if (goal) goalCount++;
+            if (mark === 0) priorityMissing++;
+          } else if (gymnast.junior && tier === 'base') juniorBasics++;
+        }
+        return {...row, priorityCount, goalCount, priorityMissing, juniorBasics, needCount, missing};
+      })
+      .filter(row => row.needCount > 0)
+      .sort((a, b) => b.priorityCount - a.priorityCount || b.goalCount - a.goalCount ||
+        b.priorityMissing - a.priorityMissing || b.juniorBasics - a.juniorBasics ||
+        b.needCount - a.needCount || b.missing - a.missing ||
+        (b.skill.achievementBonus || 0) - (a.skill.achievementBonus || 0) ||
+        b.skill.points - a.skill.points || a.skill.name.localeCompare(b.skill.name, 'en-GB'));
   }
 
   function renderSquadCircuit() {
@@ -298,12 +320,13 @@
     if(circuitPinned)stations=circuitPinned.ids.map(id=>rows.find(r=>r.skill.id===id)).filter(Boolean);
     else {
       stations=circuitPriorities(rows,people,plan).slice(0,3);
-      if(data.hasLoaded)circuitPinned={scope,ids:stations.map(r=>r.skill.id)};
+      if(stations.length)circuitPinned={scope,ids:stations.map(r=>r.skill.id)};
     }
-    const html=stations.length?`<p class="circuit-context">${esc(groupName(directoryGroup))} · ${people.length} gymnasts</p><div class="circuit-skill-list">${stations.map((r,i)=>{
-      const need=plan==='2'?r.toPerfect:r.toAchieve||r.toPerfect;
-      const goal=plan==='2'||!r.toAchieve?'to perfect':'to achieve';
-      return `<details data-analytics-disclosure="circuit-${esc(scope)}-${esc(r.skill.id)}"><summary><span class="circuit-number">${i+1}</span><div><strong>${esc(r.skill.name)} ${data.starTag?.(r.skill)||''}</strong><small>${r.perfect===r.total?'All perfect':`${need}/${r.total} ${goal}`}</small></div><span class="circuit-view">Gymnasts</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></summary>${circuitMembers(people,r.skill)}</details>`;
+    const html=stations.length?`<p class="circuit-context">${people.length} ${countNoun(directoryGroup,people.length)} · ${plan==='2'?'Skills with a single tick':plan==='1'?'Base skills to work on':'Shared gaps in priority skills'}</p><div class="circuit-skill-list">${stations.map((r,i)=>{
+      const gaps = [];
+      if (r.toAchieve) gaps.push(`${r.toAchieve} to achieve`);
+      if (r.toPerfect) gaps.push(`${r.toPerfect} to perfect`);
+      return `<details data-analytics-disclosure="circuit-${esc(scope)}-${esc(r.skill.id)}"><summary><span class="circuit-number">${i+1}</span><div><strong>${esc(r.skill.name)} ${data.starTag?.(r.skill)||''}</strong><small>${gaps.join(' · ') || 'All perfect'}</small><span class="studio-mastery" aria-hidden="true"><i style="width:${100 * r.perfect/r.total}%"></i><b style="width:${100 * r.toPerfect/r.total}%"></b></span></div><span class="circuit-view">Gymnasts</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></summary>${circuitMembers(people,r.skill)}</details>`;
     }).join('')}</div>`:!data.hasLoaded?'<p class="circuit-empty">Loading squad skills…</p>':!people.length?'<p class="circuit-empty">No gymnasts present in this squad.</p>':plan==='2'?'<p class="circuit-empty">No achieved skills waiting for Perfect. Try Foundations.</p>':'<p class="circuit-empty">Everything in this plan is Perfect. Choose another plan.</p>';
     commitHTML(directory.querySelector('#circuitStations'),html);
   }
@@ -330,6 +353,10 @@
     if(!squadOptions.some(([id])=>id===directoryGroup))squadOptions.push([directoryGroup,groupName(directoryGroup)]);
     commitHTML(squadSelect,squadOptions.map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join(''));
     squadSelect.value=directoryGroup;squadSelect.disabled=!data.hasLoaded;
+    const visibleName=groupName(directoryGroup)||squadSelect.selectedOptions[0]?.textContent||'Choose squad';
+    const title=directory.querySelector('#studioSquad');
+    if(title.textContent!==visibleName)title.textContent=visibleName;
+    directory.dataset.singleSquad=String(groups.includes(directoryGroup));
     const query=directory.querySelector('#directorySearch').value.trim().toLocaleLowerCase('en-GB');
     const people=data.gymnasts.filter(g=>{
       if(!inGroup(g,directoryGroup))return false;
@@ -340,7 +367,7 @@
     commitHTML(directory.querySelector('#directoryResults'),!data.hasLoaded?'<p class="v2-empty" role="status">Loading your squads…</p>':people.length?groups.map(group=>{
       const tickCount=g=>complex ? complex.skills.reduce((total,skill)=>total+data.mark(g.id,skill.id),0) : 0;
       const gymnasts=people.filter(g=>groups.includes(directoryGroup) ? group===directoryGroup&&inGroup(g,group) : groupKey(g.coach)===group).sort((a,b)=>(orderRanks.get(a.id)??9999)-(orderRanks.get(b.id)??9999)||a.name.localeCompare(b.name,'en-GB'));if(!gymnasts.length)return'';
-      return `<section class="directory-section" data-directory-section="${esc(group)}"><div class="directory-section-head"><h2>${esc(groupName(group))}</h2><span>${gymnasts.length} ${countNoun(group,gymnasts.length)}</span></div><div class="directory-grid">${gymnasts.map(g=>{const s=data.summary(g.id,'combined'),due=skills.filter(k=>data.skillFreshness(g.id,k.id).due).length;return `<article class="directory-card${data.birthdayClass?.(g.id)||''}${heatClass(g.id)?' '+heatClass(g.id):''}${complex?' has-complex':''}" data-directory-gymnast="${esc(g.id)}"><div class="directory-profile-content"${window.SWLDirectorySelection?.isActive()?' inert':''}><button type="button" class="directory-profile" data-gymnast="${esc(g.id)}" aria-label="Open skills for ${esc(g.name)}${isCoach(g)?', coach':''}"></button><span class="directory-avatar" aria-hidden="true">${esc(initials(g.name))}</span><span class="directory-person"><strong>${esc(g.name)} ${coachBadge(g)} ${fireBadge(g.id)} ${achievementBadge(g)}</strong>${due?`<span class="due-badge">${due} due for renewal</span>`:''}</span><span class="directory-points"><b>${number(s.points)}</b><small>${streakLabel(g.id)||'Combined pts ↗'}</small></span></div>${window.SWLDirectorySelection?.isActive()?window.SWLDirectorySelection.control(g):(window.SWLDirectoryAttendance?.control(g)||'')}${quickMarks(g,complex)}</article>`;}).join('')}</div></section>`;
+      return `<section class="directory-section" data-directory-section="${esc(group)}"><div class="directory-section-head"><h2>${esc(groupName(group))}</h2><span>${gymnasts.length} ${countNoun(group,gymnasts.length)}</span></div><div class="directory-grid">${gymnasts.map(g=>{const s=data.summary(g.id,'combined'),due=skills.filter(k=>data.skillFreshness(g.id,k.id).due).length;return `<article class="directory-card${data.birthdayClass?.(g.id)||''}${heatClass(g.id)?' '+heatClass(g.id):''}${complex?' has-complex':''}" data-directory-gymnast="${esc(g.id)}"><div class="directory-profile-content"${window.SWLDirectorySelection?.isActive()?' inert':''}><button type="button" class="directory-profile" data-gymnast="${esc(g.id)}" aria-label="Open skills for ${esc(g.name)}${isCoach(g)?', coach':''}"></button><span class="directory-avatar" aria-hidden="true">${esc(initials(g.name))}</span><span class="directory-person"><strong>${esc(g.name)} ${coachBadge(g)} ${fireBadge(g.id)} ${achievementBadge(g)}</strong>${due?`<span class="due-badge">${due} due for renewal</span>`:''}</span><span class="directory-points"><b>${number(s.points)}</b><small>${streakLabel(g.id)||'pts ↗'}</small></span></div>${window.SWLDirectorySelection?.isActive()?window.SWLDirectorySelection.control(g):(window.SWLDirectoryAttendance?.control(g)||'')}${quickMarks(g,complex)}</article>`;}).join('')}</div></section>`;
     }).join(''):'<p class="v2-empty" role="status">No matching gymnasts. Try another name or squad.</p>');
     window.SWLSearch?.render(data,{group:directoryGroup});
     window.SWLDirectoryAttendance?.refresh();
@@ -603,11 +630,23 @@
     window.SWLInteractionPolish?.refresh(analytics);
   }
   function resetAnalytics() {priorityPinned=null;priorityShowMore=false;analyticsCompareGroup='';analyticsSelectedIds=[];analyticsGroup='all';analyticsGymnast='all';analyticsAge='all';analyticsComparison='progress';analyticsRankCategory='overall';analyticsRankMetric='points';}
-  function setDirectoryGroup(group) {
-    // Programme navigation supplies a first default only. The visible squad
-    // selector owns this choice after that, including across browser visits.
-    if(directoryGroupChosen)return;
+  function setDirectoryGroup(group,{explicit=false}={}) {
+    // An explicit start-screen choice supersedes the last session's squad.
+    if(directoryGroupChosen&&!explicit)return;
     if(typeof group!=='string'||!group.length||group.length>256)return;
+    if(explicit){
+      const search=directory?.querySelector('#directorySearch');
+      if(search)search.value='';
+      const box=directory?.querySelector('#nameSearchBox');
+      if(box)box.hidden=true;
+      directory?.querySelector('#findName')?.setAttribute('aria-expanded','false');
+      const panel=directory?.querySelector('#squadCircuit');
+      if(panel)panel.hidden=true;
+      directory?.querySelector('#circuitButton')?.setAttribute('aria-expanded','false');
+      const options=directory?.querySelector('#directoryFilters');
+      if(options)options.open=false;
+      circuitPinned=null;analyticsGoalPlan='';resetDirectoryOrder();
+    }
     rememberDirectoryGroup(group);
     if(viewIsVisible('directory',directory))renderDirectory();
   }

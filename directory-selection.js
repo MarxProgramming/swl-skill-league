@@ -71,5 +71,8 @@
     root=options.root;getGymnasts=options.getGymnasts||(()=>[]);onChange=options.onChange||(()=>{});onAnalyse=options.onAnalyse||(()=>{});
     if(root){root.addEventListener('click',click,true);refresh();}
   }
-  window.SWLDirectorySelection={mount,refresh,control,isActive:()=>active,ids,clear};
+  window.SWLDirectorySelection={mount,refresh,control,isActive:()=>active,ids,clear,resetForProgramme(){
+    if(!active&&!selected.size)return;
+    active=false;clear();
+  }};
 })();

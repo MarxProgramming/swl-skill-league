@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://swlsquad.app/share-preview.png?v=20261108">
 <link rel="preload" href="./jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./barlow-semi-700.woff2" as="font" type="font/woff2" crossorigin>
-<script src="./theme.js?v=wide-bands-default-20261122"></script>
+<script src="./theme.js?v=studio-20261215"></script>
 <script src="./config.js?v=20261108-supabase"></script>
 <link rel="stylesheet" href="./lock.css">
 
@@ -1651,20 +1651,16 @@ html:has(body.no-motion){scroll-behavior:auto}
     </div>
 
     <nav class="nav" id="nav" aria-label="App views">
-      <button data-view="dashboard" aria-pressed="true">
-        Leaderboards
-      </button>
-      <button data-view="directory" aria-pressed="false">Gymnasts</button>
-      <button data-view="analytics" aria-pressed="false">
-        Analytics
-      </button>
+      <button data-view="dashboard" aria-pressed="true"><svg class="studio-icon icon-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4h10v6a5 5 0 1 1-10 0zm0 2H3v2a5 5 0 0 0 4.6 5M17 6h4v2a5 5 0 0 1-4.6 5M12 15v5m-4 1h8"/></svg><span>Leaderboards</span></button>
+      <button data-view="directory" aria-pressed="false"><svg class="studio-icon icon-directory" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Gymnasts</span></button>
+      <button data-view="analytics" aria-pressed="false"><svg class="studio-icon icon-analytics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19v-6m5 6V9m5 10V5m5 14V8"/></svg><span>Analytics</span></button>
     </nav>
 
     <div class="utilities">
-      <button class="quiet all-skills-button" id="allSkillsButton" type="button" data-open-skills aria-controls="allSkills">All skills</button>
-      <button class="quiet games-entry-button" id="gamesButton" type="button" data-view="games" aria-controls="games" aria-pressed="false">Games</button>
+      <button class="quiet all-skills-button" id="allSkillsButton" type="button" data-open-skills aria-controls="allSkills"><svg class="studio-icon icon-skills" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16M4 12h16M4 19h16"/></svg><span>All skills</span></button>
+      <button class="quiet games-entry-button" id="gamesButton" type="button" data-view="games" aria-controls="games" aria-pressed="false"><svg class="studio-icon icon-games" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5Zm-1 5h4M8 9v4m7-2h.3m2-2h.3"/></svg><span>Games</span></button>
       <button class="sync-indicator" id="syncIndicator" type="button" data-state="loading" aria-label="Loading scores" title="Loading scores"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label">Loading</span></button>
-      <button class="quiet scoring-lock-button" id="lockButton" type="button" disabled aria-describedby="lockStatus"><span aria-hidden="true">◇</span> <span id="lockButtonLabel">Checking lock…</span></button>
+      <button class="quiet scoring-lock-button" id="lockButton" type="button" disabled aria-describedby="lockStatus"><svg class="studio-icon icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 11a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v9H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg><svg class="studio-icon icon-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 11a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v9H5zM8 10V7a4 4 0 0 1 8 0m-4 7v2"/></svg><span id="lockButtonLabel">Checking lock…</span></button>
     </div>
 
   </div>
@@ -1688,21 +1684,28 @@ html:has(body.no-motion){scroll-behavior:auto}
   </div>
 
   <section id="programmeMenu" class="programme-menu" aria-labelledby="programmeMenuTitle">
-    <div class="programme-heading"><h1 id="programmeMenuTitle">Choose your squad</h1></div>
-    <div class="programme-cards">
-      <button type="button" class="programme-card" data-programme="junior"><span class="programme-card-title">Junior squads</span><span class="programme-card-copy">Monday, Tuesday, Friday and Saturday.<br>Build on every achievement.</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button type="button" class="programme-card" data-programme="floor"><span class="programme-card-title">Floor &amp; vault</span><span class="programme-card-copy">Morning and afternoon squads.<br>One place to see your progress.</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button type="button" class="programme-card" data-programme="senior"><span class="programme-card-title">Senior squad</span><span class="programme-card-copy">Marx’s, Dan’s and Isabella’s groups.<br>Build on every achievement.</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button type="button" class="programme-card" data-programme="all"><span class="programme-card-title">All squads</span><span class="programme-card-copy">Junior, Floor &amp; Vault and Senior.</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="studio-contours" aria-hidden="true"></div>
+    <div class="programme-heading"><h1 id="programmeMenuTitle">Choose your <span>squad</span></h1></div>
+    <div class="programme-cards" id="programmeChoices">
+      <button type="button" class="programme-card" data-programme="junior"><span class="programme-card-title">Junior squads</span><span class="programme-card-copy">Monday, Tuesday, Friday and Saturday</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="programme-card" data-programme="floor"><span class="programme-card-title">Floor &amp; vault</span><span class="programme-card-copy">Morning and afternoon squads</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="programme-card" data-programme="senior"><span class="programme-card-title">Senior squad</span><span class="programme-card-copy">Marx, Dan and Isabella</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="programme-card" data-programme="all"><span class="programme-card-title">All squads</span><span class="programme-card-copy">Every squad together</span><svg class="programme-card-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div id="squadChoices" hidden>
+      <button type="button" class="studio-back" data-squad-back>← All programmes</button>
+      <h2 id="squadChoicesTitle" tabindex="-1"></h2>
+      <div id="squadChoiceList" role="group" aria-labelledby="squadChoicesTitle"></div>
     </div>
   </section>
 
   <section id="dashboard" aria-label="Leaderboards" hidden>
     <h1 class="sr">Leaderboards</h1>
 
+    <div class="league-controls">
     <div class="apparatus-toolbar"><div id="leaderboardApparatus"></div></div>
     <details class="entry-filters" id="leaderboardFilters">
-      <summary><span class="entry-filter-label">Filters</span><span id="leaderboardFilterSummary" class="entry-filter-summary">All squads · All ages</span><span class="entry-filter-chevron" aria-hidden="true">⌄</span></summary>
+      <summary><span class="entry-filter-label"><svg class="studio-icon icon-filters" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7h10m4 0h4M3 17h4m4 0h10M13 5h4v4h-4zm-6 10h4v4H7z"/></svg>Filters</span><span id="leaderboardFilterSummary" class="entry-filter-summary">All squads · All ages</span><span class="entry-filter-chevron" aria-hidden="true">⌄</span></summary>
       <div class="entry-filter-content">
         <div class="board-filter-controls">
           <label class="board-age-filter board-squad-filter" for="leaderboardGroup"><span>Squad</span><select id="leaderboardGroup" aria-describedby="leaderboardScope"><option value="all">Overall · all squads</option></select></label>
@@ -1712,6 +1715,7 @@ html:has(body.no-motion){scroll-behavior:auto}
       </div>
     </details>
     <div class="challenge-entry"><button type="button" class="challenge-entry-button" data-view="challenge"><span class="challenge-entry-copy"><strong>All gymnasts</strong><small>Every point · progress towards full marks</small></span><span aria-hidden="true">↗</span></button></div>
+    </div>
     <p class="sr" id="leaderboardScope">All squads · overall leaderboards</p>
 
     <p class="note empty-note" id="emptyNote">
@@ -1791,9 +1795,14 @@ html:has(body.no-motion){scroll-behavior:auto}
     <span id="saveStatus" role="status">Connecting to the scores service…</span>
     <button class="quiet main-menu-button" type="button" data-view="home">Main menu</button>
     <button class="quiet" type="button" data-open-welcome>About this app</button>
+    <details class="studio-settings">
+      <summary>App options</summary>
+      <div class="studio-options">
     <button class="quiet" id="appPatternButton" type="button" disabled aria-haspopup="dialog" aria-controls="appPatternDialog" title="Unlock scoring to customise the background">Customise</button>
     <button class="quiet" id="retrySavingButton" type="button">↻ Retry saving</button>
     <button class="quiet" id="refreshButton">↻ Refresh scores</button>
+      </div>
+    </details>
   </div>
 </footer>
 
@@ -1803,15 +1812,15 @@ html:has(body.no-motion){scroll-behavior:auto}
     <button class="score-guide-close" type="button" data-close-guide aria-label="Close scoring guide" autofocus>×</button>
   </div>
   <ul>
-    <li><strong>The top five gymnasts are on show.</strong> Each board has a blurred glimpse of the next place. Press a visible name to open their skills.</li>
+    <li><strong>Each board shows the top five.</strong> Tap a name to see their skills.</li>
     <li><strong>Good foundations earn more.</strong> Base complexes and basic leaps earn <strong>10 points</strong>, handstand holds and all upgrades (including upgraded leaps) <strong>5</strong>, and pro upgrades <strong>2.5</strong>.<span class="guide-why">Harder skills add smaller gains. This rewards strong basics and gives gymnasts building their foundations a chance to keep up with more advanced gymnasts.</span></li>
-    <li><strong>Perfect earns double.</strong> It replaces the Achieved score. Achieved means the skill would count without a downgrade, with no more than 0.5 deductions; Perfect allows no more than 0.2.</li>
-    <li><strong>All three green earns one bonus point.</strong> Get all three skills in a complex to Perfect for <strong>+1 point</strong>. Achieved marks and mixed groups earn no bonus. This includes leaps and handstand holds. The bonus follows the current marks.</li>
+    <li><strong>Perfect doubles base points.</strong> Achieved means the skill would count without a downgrade, with at most 0.5 in deductions. Perfect allows up to 0.2.</li>
+    <li><strong>A Perfect complex earns one extra point.</strong> Get all three skills in a complex to Perfect for <strong>+1 point</strong>. Achieved marks and mixed groups earn no bonus. This includes leaps and handstand holds. The bonus follows the current marks.</li>
     <li><strong>Compare age groups.</strong> The Age filter works alongside squad filters. IGA groups use the age a gymnast turns in the current calendar year: Mini Marvels 5–6, Little Leapers 7–8, Skill Seekers 9–10, Trailblazers 11–12, Pioneers 13–14, Legends 15–16 and Masters 17+. Missing or outdated age information stays in “No current age category”. <a href="https://www.independentgymnastics.com/wp-content/uploads/2022/10/UPDATED-WAG-National-Pathway-Handbook-Information_compressed.pdf#page=6" target="_blank" rel="noopener noreferrer">IGA January 2026 handbook</a>.</li>
-    <li><strong>★ Competition skills.</strong> Starred skills receive a one-time +10, +5 or +2.5 bonus while Achieved or Perfect. Key competition skills earn the biggest bonus; harder upgrades earn less. Perfect doubles the normal skill points, not this bonus. Unticking removes the bonus; re-ticking restores it without stacking. Goal-only checks do not earn league points.</li>
-    <li><strong>Floor and Vault.</strong> Combined is selected when the app opens. Vault has its own leaderboard: 10 base points for each Achieved skill, 20 for Perfect, plus any starred bonus, and +1 when all three in a group are Perfect. Combined adds floor and vault together. Weekly streaks use floor progress only.</li>
-    <li><strong>Keep skills fresh.</strong> Achieved stays until a coach unticks it. Perfect lasts 90 days, then becomes Achieved. Renew Perfect after practising to restart its 90 days. With 7 days left, only its Renew button turns orange; on the last day it turns red. Renewals do not add points. At 50 qualifying points in the last seven days, your points glow gently and show “On a streak”. Basic Rolls earns no heat. Other basic skills earn heat only for the step to Perfect, plus the all-Perfect complex bonus. Upgrades and pro upgrades still count. These rules only affect heat, not leaderboard scores. Renewals add no heat; resets and undo reduce it. Automatic expiry does not take away earned heat. The points highlight follows the qualifying points earned in the current seven-day window.</li>
-    <li><strong>Find your place.</strong> On a gymnast’s profile, choose Placement to see two people above and below on each board, with blurred previews of the third. Equal scores are ordered alphabetically, with a separate place for each gymnast.</li>
+    <li><strong>★ Competition skills.</strong> Starred skills receive a one-time +10, +5 or +2.5 bonus while Achieved or Perfect. Key competition skills earn the biggest bonus. This bonus stays the same at Perfect. Unticking removes the bonus; re-ticking restores it without stacking. Goal-only checks do not earn league points.</li>
+    <li><strong>Floor and Vault.</strong> Combined is selected when the app opens. Vault awards 10 base points at Achieved or 20 at Perfect, plus any starred and complex bonuses. Combined adds floor and vault together. Weekly streaks use floor progress only.</li>
+    <li><strong>Keep skills fresh.</strong> Achieved stays until a coach unticks it. Perfect lasts 90 days, then becomes Achieved. Renew Perfect after practising to restart its 90 days. Renew turns orange with 7 days left and red on the final day. Renewals do not add points. At 50 qualifying points in the last seven days, your points glow gently and show “On a streak”. Basic Rolls earns no heat. Other basic skills earn heat only for the step to Perfect, plus the all-Perfect complex bonus. Upgrades and pro upgrades still count. These rules only affect heat, not leaderboard scores. Renewals add no heat; resets and undo reduce it. Automatic expiry does not take away earned heat. The points highlight follows the qualifying points earned in the current seven-day window.</li>
+    <li><strong>Find your place.</strong> Choose All gymnasts to see the full rankings. Equal scores are ordered alphabetically, with a separate place for each gymnast.</li>
   </ul>
 </dialog>
 
@@ -1835,21 +1844,21 @@ html:has(body.no-motion){scroll-behavior:auto}
 <script src="./scoring-lease.js?v=20261019v3"></script>
 <script src="./lock.js?v=20261019v3"></script>
 <script src="./celebration.js?v=20261031-v5"></script>
-<script src="./v3-rankings.js?v=20261103-52"></script>
+<script src="./v3-rankings.js?v=studio-20261215"></script>
 <script src="./placement.js?v=20261103-52"></script>
-<script src="./games-loader.js?v=coach-flow-1"></script>
+<script src="./games-loader.js?v=studio-20261215"></script>
 <link rel="stylesheet" href="./podium-spin.css?v=20261109-tap">
-<script src="./podium-spin.js?v=20261118-polish"></script>
+<script src="./podium-spin.js?v=studio-20261215"></script>
 <link rel="stylesheet" href="./interaction-polish.css?v=20261118-polish">
 <script src="./interaction-polish.js?v=20261118-polish"></script>
 <script src="./hold-clear.js?v=20261109"></script>
 <script src="./training-focus.js?v=20261118-polish"></script>
-<script src="./skills-catalogue.js?v=complex-tail-20261122"></script>
-<script src="./v4-search.js?v=20261101-emblems"></script>
+<script src="./skills-catalogue.js?v=studio-20261215"></script>
+<script src="./v4-search.js?v=studio-20261215"></script>
 <script src="./directory-attendance.js?v=20261105-analytics-selection"></script>
 <script src="./gymnast-progress.js?v=20261118-polish"></script>
 <script src="./profile-insights.js?v=20261118-polish"></script>
-<script src="./directory-selection.js?v=20261105-fair-comparison"></script>
+<script src="./directory-selection.js?v=studio-20261215"></script>
 <script src="./analytics-compare.js?v=20261106-shared-comparison"></script>
 <link rel="stylesheet" href="./birthday.css?v=20261108">
 <link rel="stylesheet" href="./podium-stage.css?v=20261125-routine-layout">
@@ -1857,19 +1866,23 @@ html:has(body.no-motion){scroll-behavior:auto}
 <link rel="stylesheet" href="./training-focus.css?v=20261118-polish">
 <script src="./birthday.js?v=20261108"></script>
 <script src="./roster-management.js?v=20261201-isabella"></script>
-<script src="./coaching.js?v=20261125-routine-layout"></script>
-<script src="./v2.js?v=20261208-expiry90"></script>
+<script src="./coaching.js?v=studio-20261215"></script>
+<script src="./v2.js?v=studio-20261215"></script>
 <script src="./achievement-50.js?v=20261211-badge-layout"></script>
 <script src="./challenge.js?v=20261103-52"></script>
 <script src="./badge-notices.js?v=20261118-polish"></script>
 <script src="./competition-results.js?v=20261117-awards"></script>
 <script src="./competition-awards.js?v=20261125-routine-layout"></script>
 <script src="./profile-badges.js?v=20261125-routine-layout"></script>
-<script src="./profile-goals.js?v=20261208-expiry90"></script>
+<script src="./profile-goals.js?v=studio-20261215"></script>
 <script src="./welcome.js?v=20261208-expiry90"></script>
 <script src="./perfect-confirm.js?v=20261101-profile"></script>
 <link rel="stylesheet" href="./ui-polish.css?v=awards-polish-20261121">
 <link rel="stylesheet" href="./theme.css?v=20261125-routine-layout">
+<link rel="stylesheet" href="./studio.css?v=studio-20261215">
+<link rel="stylesheet" href="./studio-training.css?v=studio-20261215">
+<link rel="stylesheet" href="./studio-analytics.css?v=studio-20261215">
+<link rel="stylesheet" href="./studio-games.css?v=studio-20261215">
 <script>
 (() => {
   'use strict';
@@ -3438,6 +3451,7 @@ html:has(body.no-motion){scroll-behavior:auto}
   }
   function renderBoards() {
     renderV2();
+    if(currentView==='home')renderSquadChoices();
     if (currentView !== 'dashboard') return;
     stableHTML($('leaderboardApparatus'), apparatusSwitch());
     $('apparatusNote').textContent = apparatus === 'vault' ? 'Vault scores stand alone.' : apparatus === 'combined' ? 'Floor + Vault totals together.' : 'Floor scoring · compare foundations and progress.';
@@ -3955,16 +3969,59 @@ html:has(body.no-motion){scroll-behavior:auto}
     openGymnast(roster[next].id);
   }
 
+  let choosingProgramme = '';
+  const programmeNames={junior:'Junior squads',floor:'Floor & vault',senior:'Senior squad'};
+  function programmeGroups(programme) {
+    const weekdays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    const order=g=>programme==='junior'?weekdays.findIndex(day=>g.startsWith(day)):Number(isAfternoonFloorGroup(g));
+    return rosterGroupOptions().filter(g=>g!=='coaches' && inLeaderboardGroup({coach:g},programme))
+      .sort((a,b)=>order(a)-order(b)||groupLabel(a).localeCompare(groupLabel(b),'en-GB'));
+  }
+  function renderSquadChoices() {
+    if(!choosingProgramme || currentView!=='home')return;
+    const options=hasLoaded?programmeGroups(choosingProgramme):[];
+    const groups=[...options, ...(choosingProgramme==='floor'&&options.some(isAfternoonFloorGroup)?['afternoon']:[]),choosingProgramme];
+    const groupNames={floor:'All floor & vault squads',afternoon:'All Saturday afternoon squads',junior:'All junior squads',senior:'All senior squad'};
+    const choices=groups.map(id=>{
+      const name=groupNames[id]||groupLabel(id);
+      const n=GYMNASTS.filter(g=>inLeaderboardGroup(g,id)).length;
+      return `<button type="button" data-start-group="${escapeHTML(id)}" class="studio-group${groupNames[id]?' broad':''}"><strong>${escapeHTML(name)}</strong>${hasLoaded?`<small>${n} ${n===1?'gymnast':'gymnasts'}</small>`:''}<svg viewBox="0 0 20 20" focusable="false" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>`;
+    }).join('');
+    stableHTML($('squadChoiceList'),(hasLoaded?'':'<p role="status">Loading squads…</p>')+choices);
+  }
+  function showProgramme(programme) {
+    const prev=choosingProgramme;
+    choosingProgramme=programme;
+    $('programmeChoices').hidden=Boolean(programme);
+    $('programmeMenuTitle').parentElement.hidden=Boolean(programme);
+    $('squadChoices').hidden=!programme;
+    $('programmeMenu').setAttribute('aria-labelledby',programme?'squadChoicesTitle':'programmeMenuTitle');
+    if(programme) {
+      $('squadChoicesTitle').textContent=programmeNames[programme];
+      renderSquadChoices();
+      $('squadChoicesTitle').focus({preventScroll:true});
+    } else if(currentView==='home'&&prev){
+      $('programmeChoices').querySelector('[data-programme="'+prev+'"]')?.focus({preventScroll:true});
+    }
+    window.scrollTo({top:0,behavior:'instant'});
+  }
   function selectProgramme(programme) {
-    if (!['all','floor','senior','junior'].includes(programme)) return;
+    if (programme!=='all' && !(choosingProgramme && (choosingProgramme===programme ||
+        (choosingProgramme==='floor'&&programme==='afternoon')||programmeGroups(choosingProgramme).includes(programme)))) return;
     leaderboardGroup = programme;
     leaderboardAge = 'all';
     apparatus = 'combined';
     categoryFilter = 'all';
     $('leaderboardFilters').open = false;
-    v2Api()?.setDirectoryGroup(programme);
+    window.SWLDirectorySelection?.resetForProgramme?.();
+    v2Api()?.setDirectoryGroup(programme,{explicit:true});
+    v2Api()?.syncAnalyticsDirectory(true);
+    directoryAnchor=null;gymnastTabView='directory';gymnastTabScroll=directoryScroll=analyticsScroll=0;
+    for(const id of ['home','directory','analytics'])viewScrollPositions.set(id,0);
     viewScrollPositions.set('dashboard',0);
     setView('dashboard');
+    showProgramme('');
+    viewScrollPositions.set('home',0);
     renderAll();
     window.dispatchEvent(new Event('swl:programme-selected'));
   }
@@ -3974,7 +4031,15 @@ html:has(body.no-motion){scroll-behavior:auto}
     // Earlier placement entry points now reveal the same gymnast's inline pane.
     if (view === 'placement') { view = 'tracker'; setProfilePane('placement'); }
     const viewChanged = view !== currentView;
-    if (viewChanged) window.SWLCoaching?.clearUndo();
+    if (viewChanged) {
+      window.SWLCoaching?.clearUndo();
+      if (!$('toastUndo').hidden) {
+        clearTimeout(toastTimer);
+        $('toast').classList.remove('show');
+      }
+      const settings = document.querySelector('.studio-settings');
+      if (settings) settings.open = false;
+    }
     if (viewChanged) {
       viewScrollPositions.set(currentView,window.scrollY);
       viewScrollRestore++;
@@ -4399,6 +4464,8 @@ html:has(body.no-motion){scroll-behavior:auto}
 
   document.addEventListener('click', event => {
     const button = event.target.closest('button');
+    const settings=document.querySelector('.studio-settings[open]');
+    if(settings&&!settings.contains(event.target)&&!event.target.closest('dialog'))settings.open=false;
 
     if (button && !button.disabled) {
       if (button.id === 'progressRing') {
@@ -4415,7 +4482,12 @@ html:has(body.no-motion){scroll-behavior:auto}
           window.SWLCoaching.highlight(cell);
         }
       } else if (button.hasAttribute('data-programme')) {
-        selectProgramme(button.dataset.programme);
+        if(button.dataset.programme==='all')selectProgramme('all');
+        else if(Object.hasOwn(programmeNames,button.dataset.programme))showProgramme(button.dataset.programme);
+      } else if (button.hasAttribute('data-start-group')) {
+        selectProgramme(button.dataset.startGroup);
+      } else if (button.hasAttribute('data-squad-back')) {
+        showProgramme('');
       } else if (button.hasAttribute('data-apparatus')) {
         setApparatus(button.dataset.apparatus);
       } else if (button.hasAttribute('data-open-goals')) {
@@ -4517,7 +4589,13 @@ html:has(body.no-motion){scroll-behavior:auto}
 
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-
+    const settings=document.querySelector('.studio-settings[open]');
+    if (settings&&!document.querySelector('dialog[open]')) {
+      settings.open=false;settings.querySelector('summary').focus();return;
+    }
+    if(currentView==='home' && choosingProgramme && !document.querySelector('dialog[open]')){
+      showProgramme('');return;
+    }
 
     if ($('toast').contains(document.activeElement)) {
       (!$('tracker').hidden && $('athleteTitle') ? $('athleteTitle') : $('main')).focus({
