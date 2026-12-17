@@ -117,6 +117,9 @@
   function clearUndo(){dismissUndo();}
   function offerUndo({button:source,gymnastId,skillId,label,valid,run}) {
     clearUndo();
+    // The status toast already offers Undo. Use that single target on touch,
+    // where a chip above the previous mark can cover the next skill button.
+    if (window.matchMedia('(any-pointer: coarse)').matches) return;
     const id = source.id;
     const locate = ()=>source.isConnected ? source : (id && document.getElementById(id)) ||
       [...document.querySelectorAll('[data-priority-skill]')].find(n=>n.dataset.prioritySkill===skillId && n.dataset.priorityGymnast===gymnastId && n.getClientRects().length);

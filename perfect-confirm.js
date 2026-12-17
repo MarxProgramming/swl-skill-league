@@ -30,11 +30,6 @@
     dialog.querySelector('[data-perfect-yes]').addEventListener('click',()=>finish(true));
     dialog.addEventListener('cancel',event=>{event.preventDefault();finish(false);});
     dialog.addEventListener('close',()=>{if(pending && !dialog.open)finish(false);});
-    dialog.addEventListener('click',event=>{
-      if(event.target!==dialog)return;
-      const rect=dialog.getBoundingClientRect();
-      if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)finish(false);
-    });
     document.body.appendChild(dialog);
     return dialog;
   }
