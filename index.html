@@ -1887,6 +1887,17 @@ html:has(body.no-motion){scroll-behavior:auto}
 <link rel="stylesheet" href="./studio-training.css?v=spring-20261215">
 <link rel="stylesheet" href="./studio-analytics.css?v=lime-20261215">
 <link rel="stylesheet" href="./studio-games.css?v=lime-20261215">
+<style>
+#tracker #profileSkills .skill-cell:has(.skill-star),
+#directory #directoryRoot .directory-quick-cell:has(.skill-star) {
+  box-shadow: inset 0 0 0 1px rgba(246, 206, 117, .57);
+}
+#tracker #profileSkills .skill-name .skill-star,
+#directory #directoryRoot .directory-quick-skill .skill-star {
+  color: #f5d28a;
+  text-shadow: 0 0 6px rgba(245, 210, 138, .23);
+}
+</style>
 <script>
 (() => {
   'use strict';
@@ -2054,7 +2065,7 @@ html:has(body.no-motion){scroll-behavior:auto}
     )
   );
 
-  const STARRED_BONUSES = Object.freeze({"acro-base-full-spin": 10, "leaps-base-0": 10, "rolls-upgrade-dive": 5, "acro-upgrade-1": 5, "leaps-base-1": 5, "rolls-pro-1": 5, "acro-pro-roundoff-flick": 10, "acro-pro-1": 2.5, "vault-run-2": 10, "vault-vaults-0": 10, "vault-vaults-1": 5, "vault-vaults-2": 2.5, "leaps-base-2": 2.5});
+  const STARRED_BONUSES = Object.freeze({"acro-base-full-spin": 15, "leaps-base-0": 15, "rolls-upgrade-dive": 10, "acro-upgrade-1": 10, "leaps-base-1": 10, "rolls-pro-1": 10, "acro-pro-roundoff-flick": 15, "acro-pro-1": 7.5, "vault-run-2": 15, "vault-vaults-0": 15, "vault-vaults-1": 10, "vault-vaults-2": 7.5, "leaps-base-2": 7.5});
   const STARRED_SKILLS = new Set(Object.keys(STARRED_BONUSES));
   SKILLS.forEach(skill => { skill.achievementBonus = STARRED_BONUSES[skill.id] || 0; });
   const skillScore = (skill, value) => value * skill.points + (value > 0 ? (skill.achievementBonus || 0) : 0);
