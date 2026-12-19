@@ -15,6 +15,7 @@
 "floor-v-sit":"V-sit","floor-one-hand-walkover":"One-handed forward walkover","floor-straddle-jump":"Straddle jump","floor-straight-jump":"Straight jump","floor-handstand":"Handstand","floor-flick":"Flick",
 "bars-straddle-undershoot":"Straddle undershoot","bars-pike-undershoot":"Pike undershoot","beam-straddle-dismount":"Straddle jump dismount","beam-front-handspring":"Front handspring dismount","beam-back-somersault":"Back somersault dismount","floor-forward-walkover":"Forward walkover","floor-tuck-half":"Tuck jump half","floor-roundoff":"Round-off","floor-cartwheel":"Cartwheel","floor-half-pirouette":"Handstand half pirouette","floor-full-pirouette":"Handstand full pirouette",
     'beam-walkover':'Walkover on high beam','beam-handstand-roll':'Handstand forwards roll on high beam',
+    'beam-one-hand-cartwheel':'One-handed cartwheel on high beam',
     'beam-split-jump':'Split jump on high beam','beam-second-dance':'Earlier dance check (archived)',
     'beam-straight-jump':'Straight jump on high beam','beam-tuck-jump':'Tuck jump on high beam',
     'beam-full-spin':'Full spin on high beam','beam-b-dismount':'B dismount · coach’s choice',
@@ -46,14 +47,17 @@
   const level8Acro=()=>cr('acro','CR 1 · Acro line',[skill('acro-pro-roundoff-flick','Round-off flick'),{kind:'sequence',id:'acro-dive-roll',label:'Dive forwards roll → handstand forwards roll',items:[skill('rolls-upgrade-dive','Dive forwards roll'),skill('rolls-base-0','Handstand forwards roll')]},{kind:'sequence',id:'acro-handspring-dive',label:'Front handspring → dive forwards roll',items:[skill('acro-pro-handspring','Front handspring'),skill('rolls-upgrade-dive','Dive forwards roll')]}],true,'Perfect every skill in any one option');
   const standoutOptions = [["rolls-base-2", "Backward roll to front support", "B", 0], ["floor-v-sit", "V-sit", "A", 1], ["floor-forward-walkover", "Forward walkover", "B", 1], ["acro-base-0", "Backward walkover", "B", 0], ["floor-one-hand-walkover", "One-handed forward walkover", "C", 1], ["rolls-upgrade-2", "Backward roll to handstand", "C", 0], ["floor-straddle-jump", "Straddle jump", "B", 1], ["rolls-pro-1", "Split jump", "B", 0], ["leaps-base-2", "Split change", "C", 0], ["floor-straight-jump", "Straight jump", "A", 1], ["leaps-base-scissor", "Scissor kick", "A", 0], ["acro-pro-handspring", "Front handspring", "B", 0], ["floor-korbut", "Korbut flick", "C", 1], ["leaps-base-cat", "Cat leap", "A", 0], ["floor-flick", "Flick", "B", 1], ["rolls-upgrade-dive", "Dive forward roll", "B", 0], ["leaps-base-0", "Split leap", "B", 0], ["leaps-base-1", "Cat leap full turn", "C", 0]];
   const standout=(cOnly=false)=>cr('standout','Standout skill',standoutOptions.filter(o=>!['floor-straddle-jump','rolls-pro-1','leaps-base-2','floor-straight-jump','leaps-base-scissor','leaps-base-cat','leaps-base-0','leaps-base-1'].includes(o[0])).filter(o=>!cOnly||o[2]==='C').map(([id,label,grade,isExtra])=>({... (isExtra?extra(id):skill(id,label)),label:label+' · '+grade})),true,cOnly?'Perfect one C-grade option. Choose a distinct standout when planning the routine.':'Perfect any one option. Choose a distinct standout when planning the routine.');
-  const level8Dance=()=>cr('dance','CR 2 · Leap series',[skill('leaps-base-0','Split leap'),choice('level8-leap-choice','Plus either skill',[skill('leaps-base-scissor','Scissor kick'),skill('leaps-base-1','Cat leap full turn')])],false,'Split leap + scissor kick or cat leap full turn');
+  const level8Dance=()=>cr('dance','CR 2 · Leap series',[
+    choice('level8-split-choice','One split leap variation',[skill('leaps-base-0','Split leap'),skill('leaps-base-2','Split change')]),
+    choice('level8-leap-choice','Plus one of these',[skill('leaps-base-scissor','Scissor kick'),skill('leaps-base-1','Cat leap full turn')])
+  ]);
   const level8Spin=()=>cr('spin','CR 4 · Spin',[skill('acro-base-full-spin','Full spin'),skill('acro-upgrade-1','1½ spin'),skill('acro-pro-1','Double spin')],true,'Perfect a full spin or higher');
   const level8={id:'level8',label:'Level 8 · Floor & Vault',sections:[section('floor','Floor',[level8Acro(),level8Dance(),mixed(),level8Spin(),standout()]),vault(8)]};
   const level7fv={id:'level7fv',label:'Level 7 · Floor & Vault',sections:[section('floor','Floor',[acro(),dance(true),mixed(),spin(),standout(true)]),vault(7)]};
   const level7={id:'level7',label:'Level 7 · All-around',sections:[
     section('floor','Floor',[acro(),dance(true),mixed(),spin(),standout(true)]),vault(7),
     section('beam','Beam',[
-      cr('beam-acro','CR 1 · B acro',[extra('beam-walkover'),extra('beam-handstand-roll')],true,'Perfect either skill on high beam'),
+      cr('beam-acro','CR 1 · B acro',[extra('beam-walkover'),extra('beam-handstand-roll'),extra('beam-one-hand-cartwheel')],true,'Perfect one of these skills on high beam'),
       cr('beam-dance','CR 2 · Dance series',[extra('beam-split-jump'),choice('beam-jump-choice','Plus either jump',[extra('beam-straight-jump'),extra('beam-tuck-jump')])],false,'Split jump + straight jump or tuck jump'),
       cr('beam-spin','CR 3 · B spin',[extra('beam-full-spin')]),
       cr('beam-dismount','CR 4 · B dismount',[extra('beam-straddle-dismount'),extra('beam-front-handspring'),extra('beam-back-somersault')],true)]),
@@ -143,7 +147,7 @@
       const total=r.any?1:items.length,done=r.any?Number(items.some(i=>i.value===2)):items.filter(i=>i.value===2).length;
       const achieved=r.any?items.some(achievedItem):items.every(achievedItem),ready=done===total;
       const matches=item=>ready?item.value===2:achievedItem(item);
-      const labels=item=>item.kind==='choice'?labels(item.items.find(matches)):item.kind==='sequence'?item.items.flatMap(labels):[item.label];
+      const labels=item=>item.kind==='choice'?labels(item.items.find(i=>i.value===2)||item.items.find(matches)):item.kind==='sequence'?item.items.flatMap(labels):[item.label];
       const fulfilledSkills=achieved?(r.any?labels(items.find(matches)):items.flatMap(labels)):[];
       return {...r,items,done,total,achieved,ready,fulfilledSkills};
     };
